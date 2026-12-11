@@ -1,22 +1,46 @@
-import React from 'react';
-import Navbar from './components/Navbar';
-import Hero from './components/Hero';
-import Features from './components/Features';
-import ProductShowcase from './components/ProductShowcase';
-import Footer from './components/Footer';
+import { useState } from 'react'
+import { ScrollProgress } from './components/ui'
+import { MessageCircle } from 'lucide-react'
+import { whatsappLink } from './lib/whatsapp'
+import NotFound from './components/NotFound'
+import Cursor from './components/Cursor'
+import Navbar from './components/Navbar'
+import Hero from './components/Hero'
+import Products from './components/Products'
+import { Services, WhyUs, HowItWorks } from './components/Services'
+import BookingForm from './components/BookingForm'
+import { About, Testimonials, FAQ, Contact, Footer } from './components/Info'
 
-function App() {
+const isHome = () => {
+  const base = import.meta.env.BASE_URL.replace(/\/$/, '')
+  const path = window.location.pathname.replace(base, '').replace(/\/(index\.html)?$/, '')
+  return path === ''
+}
+
+export default function App() {
+  const [service, setService] = useState('')
+  if (!isHome()) return <><Cursor /><NotFound /></>
   return (
-    <div className="antialiased text-white selection:bg-cyan-500 selection:text-white">
+    <>
+      <Cursor />
+      <ScrollProgress />
+      <a href="#products" className="sr-only focus:not-sr-only focus:absolute focus:z-[70] focus:bg-white focus:p-3">Skip to products</a>
       <Navbar />
       <main>
         <Hero />
-        <Features />
-        <ProductShowcase />
+        <Products />
+        <Services onBook={setService} />
+        <WhyUs />
+        <HowItWorks />
+        <BookingForm service={service} setService={setService} />
+        <About />
+        <Testimonials />
+        <FAQ />
+        <Contact />
       </main>
       <Footer />
-    </div>
-  );
+      <a href={whatsappLink('Hello, I would like to enquire about your water purifiers.')} target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp"
+        className="fab btn-lift flex items-center gap-2 rounded-full bg-[#128c4a] px-4 py-3.5 font-semibold text-white shadow-xl"><MessageCircle className="relative" aria-hidden="true" /><span className="relative hidden text-sm sm:inline">Chat on WhatsApp</span></a>
+    </>
+  )
 }
-
-export default App;

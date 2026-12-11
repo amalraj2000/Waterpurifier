@@ -1,105 +1,47 @@
-import React from 'react';
+/* eslint-disable no-unused-vars -- JSX usage of destructured icon components */
+import { MessageCircle, ShieldCheck, Wrench, Headset } from 'lucide-react'
+import { Bubbles, Droplet, PurifierIllustration, Wave } from './ui'
+import { btn } from './styles'
+import { whatsappLink } from '../lib/whatsapp'
 
-const Hero = () => {
-    return (
-        <section className="relative min-h-screen flex items-center pt-20 overflow-hidden">
-            {/* Background Elements */}
-            <div className="absolute inset-0 z-0">
-                <div className="absolute top-0 right-0 w-[800px] h-[800px] bg-gradient-to-b from-blue-900/20 to-transparent rounded-full blur-3xl opacity-50 translate-x-1/3 -translate-y-1/4"></div>
-                <div className="absolute bottom-0 left-0 w-[600px] h-[600px] bg-cyan-900/10 rounded-full blur-3xl"></div>
-            </div>
+const benefits = [[ShieldCheck, 'Quality Products'], [Wrench, 'Professional Installation'], [Headset, 'Reliable After-Sales Support']]
 
-            <div className="container relative z-10 grid md:grid-cols-2 gap-12 items-center">
-                {/* Left Content */}
-                <div className="space-y-8 animate-fade-in">
-                    <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 border border-white/10 backdrop-blur-sm">
-                        <span className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
-                        <span className="text-cyan-200 text-sm font-medium tracking-wide">NEXT GEN PURIFICATION</span>
-                    </div>
-
-                    <h1 className="text-5xl md:text-7xl font-bold leading-tight">
-                        Pure Water, <br />
-                        <span className="text-gradient">Pure Life.</span>
-                    </h1>
-
-                    <p className="text-lg text-gray-300 max-w-lg leading-relaxed">
-                        Experience the future of hydration with our AI-powered filtration system.
-                        Removing 99.9% of contaminants while retaining essential minerals.
-                    </p>
-
-                    <div className="flex flex-wrap gap-4 pt-4">
-                        <button className="btn btn-primary">
-                            View Products
-                        </button>
-                        <button className="btn btn-outline flex items-center gap-2">
-                            <span>▶</span> Watch Demo
-                        </button>
-                    </div>
-
-                    <div className="flex items-center gap-8 pt-8 border-t border-white/10">
-                        <div>
-                            <p className="text-3xl font-bold text-white">99.9%</p>
-                            <p className="text-sm text-gray-400">Purity Rate</p>
-                        </div>
-                        <div>
-                            <p className="text-3xl font-bold text-white">24/7</p>
-                            <p className="text-sm text-gray-400">Monitoring</p>
-                        </div>
-                        <div>
-                            <p className="text-3xl font-bold text-white">10yr</p>
-                            <p className="text-sm text-gray-400">Warranty</p>
-                        </div>
-                    </div>
-                </div>
-
-                {/* Right Image/Visual */}
-                <div className="relative animate-float delay-100">
-                    <div className="relative z-10">
-                        {/* Main Product Placeholder */}
-                        <div className="w-80 md:w-[450px] aspect-[3/4] mx-auto bg-gradient-to-tr from-gray-800 to-gray-900 rounded-[3rem] border border-white/10 shadow-2xl relative overflow-hidden group">
-                            <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1543163521-1bf539c55dd2?q=80&w=1600&auto=format&fit=crop')] bg-cover bg-center opacity-80 mix-blend-overlay"></div>
-                            <div className="absolute bottom-0 left-0 right-0 p-8 bg-gradient-to-t from-black/80 to-transparent">
-                                <div className="flex justify-between items-end">
-                                    <div>
-                                        <p className="text-cyan-400 text-sm font-bold mb-1">SERIES X</p>
-                                        <p className="text-white text-xl font-bold">Smart Purifier</p>
-                                    </div>
-                                    <div className="w-12 h-12 rounded-full border border-white/30 flex items-center justify-center text-white">
-                                        +
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    {/* Floating Elements (Decorative) */}
-                    <div className="absolute top-1/4 -right-8 w-64 p-4 glass-panel z-20 animate-float" style={{ animationDelay: '1s' }}>
-                        <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 rounded-full bg-green-500/20 flex items-center justify-center text-green-400">
-                                ✓
-                            </div>
-                            <div>
-                                <p className="text-sm font-bold text-white">Water Quality</p>
-                                <p className="text-xs text-green-400">Excellent (98%)</p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div className="absolute bottom-1/4 -left-8 w-56 p-4 glass-panel z-20 animate-float" style={{ animationDelay: '2s' }}>
-                        <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 rounded-full bg-blue-500/20 flex items-center justify-center text-blue-400">
-                                💧
-                            </div>
-                            <div>
-                                <p className="text-sm font-bold text-white">pH Level</p>
-                                <p className="text-xs text-blue-400">Balanced (7.4)</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-    );
-};
-
-export default Hero;
+export default function Hero() {
+  return (
+    <section id="home" className="relative overflow-hidden bg-gradient-to-b from-aqua-50 to-white">
+      <Bubbles count={16} />
+      <Droplet className="animate-float absolute left-[6%] top-24 h-10 w-10 text-aqua-300/50" />
+      <Droplet className="animate-float absolute bottom-40 right-[8%] h-14 w-14 text-aqua-300/40 [animation-delay:-3s]" />
+      <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 pb-24 pt-12 sm:px-6 lg:grid-cols-2 lg:pt-20">
+        <div>
+          <p style={{ '--d': '0ms' }} className="anim-pop mb-4 inline-block rounded-full bg-aqua-100 px-4 py-1 text-sm font-semibold text-navy-800">Pure Water. Healthy Living.</p>
+          <h1 style={{ '--d': '150ms' }} className="anim-left text-4xl font-extrabold leading-tight text-navy-900 sm:text-5xl lg:text-6xl">Pure Water for Every Home.</h1>
+          <p style={{ '--d': '350ms' }} className="anim-up mt-5 max-w-xl text-lg text-navy-700/85">
+            Discover reliable water purification solutions, expert installation, and dependable after-sales service for your family's everyday needs.
+          </p>
+          <div style={{ '--d': '550ms' }} className="anim-up mt-8 flex flex-wrap gap-3">
+            <a href="#products" className={`${btn.base} ${btn.dark}`}>Explore Water Purifiers</a>
+            <a href="#booking" className={`${btn.base} ${btn.primary}`}>Book a Service</a>
+            <a href={whatsappLink('Hello, I would like to enquire about your water purifiers.')} target="_blank" rel="noopener noreferrer" className={`${btn.base} ${btn.whatsapp}`}>
+              <MessageCircle size={18} aria-hidden="true" /> Chat on WhatsApp
+            </a>
+          </div>
+          <ul className="mt-10 grid gap-4 sm:grid-cols-3">
+            {benefits.map(([I, t], i) => (
+              <li key={t} style={{ '--d': `${800 + i * 150}ms` }} className="anim-pop flex items-center gap-3 text-sm font-semibold text-navy-800">
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white text-aqua-500 shadow"><I size={20} aria-hidden="true" /></span>{t}
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div style={{ '--d': '300ms' }} className="anim-right relative mx-auto w-full max-w-md">
+          <div className="spin-slow absolute -inset-6 rounded-full border-2 border-dashed border-aqua-300/60" aria-hidden="true" />
+          <div className="absolute inset-6 rounded-[3rem] bg-gradient-to-br from-aqua-300/50 to-aqua-500/30 blur-2xl glow-pulse" aria-hidden="true" />
+          <PurifierIllustration className="animate-float relative w-full drop-shadow-2xl" />
+        </div>
+      </div>
+      <Wave fill="#bfeefb" className="absolute inset-x-0 bottom-2 opacity-60" />
+      <Wave fill="#fff" className="absolute inset-x-0 bottom-0" />
+    </section>
+  )
+}

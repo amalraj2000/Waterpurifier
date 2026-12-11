@@ -1,0 +1,147 @@
+/* eslint-disable no-unused-vars -- JSX usage of destructured icon components */
+import { useState } from 'react'
+import { ChevronDown, ChevronLeft, ChevronRight, MapPin, Phone, Mail, Clock, Navigation, MessageCircle, Send, Star } from 'lucide-react'
+import { site, testimonials, faqs, products, services } from '../config/site'
+import { Bubbles, SectionHeading, Reveal, Droplet, PurifierIllustration, Facebook, Instagram } from './ui'
+import { btn } from './styles'
+import { Logo } from './Navbar'
+import { whatsappLink, telLink } from '../lib/whatsapp'
+
+export function About() {
+  const rows = [['Company Name', site.name], ['Business Location', site.address], ['Service Coverage Area', site.serviceAreas],
+    ['Contact Details', `${site.phone} · ${site.email}`], ['Business Hours', site.hours]]
+  return (
+    <section id="about" className="bg-white py-20">
+      <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-2">
+        <Reveal variant="from-left" className="relative mx-auto w-full max-w-sm">
+          <div className="glow-pulse absolute inset-4 rounded-[3rem] bg-aqua-100" aria-hidden="true" />
+          <PurifierIllustration className="animate-float relative w-full" />
+          <p className="relative mt-2 text-center text-xs text-navy-700/60">Placeholder illustration. Replace with a photo of your team or setup.</p>
+        </Reveal>
+        <Reveal variant="from-right">
+          <p className="mb-2 text-sm font-semibold uppercase tracking-widest text-aqua-500">About Us</p>
+          <h2 className="text-3xl font-bold text-navy-900 sm:text-4xl">Your Trusted Partner for Better Water.</h2>
+          <p className="mt-4 text-navy-700/90">We focus on water purifier sales, installation, repair, maintenance and customer support, helping homes and businesses choose suitable purifiers and keep them running reliably.</p>
+          <dl className="mt-6 divide-y divide-navy-900/10 rounded-2xl border border-navy-900/10">
+            {rows.map(([k, v]) => <div key={k} className="grid gap-1 p-4 sm:grid-cols-3"><dt className="font-semibold text-navy-800">{k}</dt><dd className="sm:col-span-2 text-navy-700">{v}</dd></div>)}
+          </dl>
+        </Reveal>
+      </div>
+    </section>
+  )
+}
+
+export function Testimonials() {
+  const [i, setI] = useState(0)
+  const n = testimonials.length
+  const t = testimonials[i]
+  return (
+    <section id="reviews" className="bg-aqua-50 py-20">
+      <div className="mx-auto max-w-3xl px-4 sm:px-6">
+        <SectionHeading eyebrow="Customer Reviews" title="What our customers say." />
+        <figure key={i} className="anim-slide-in rounded-3xl bg-white p-8 text-center shadow-xl" aria-live="polite">
+          {t.isSample && <p className="mb-3 inline-block rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-900">Sample placeholder, not a real review</p>}
+          {t.rating && <div className="mb-3 flex justify-center gap-1" role="img" aria-label={`${t.rating} out of 5 stars`}>
+            {[1, 2, 3, 4, 5].map((s) => <Star key={s} size={20} className={s <= t.rating ? 'fill-amber-400 text-amber-400' : 'text-navy-900/20'} />)}</div>}
+          <blockquote className="text-lg text-navy-800">“{t.text}”</blockquote>
+          <figcaption className="mt-4 font-semibold text-navy-900">{t.name}<span className="font-normal text-navy-700/70"> · {t.location}</span></figcaption>
+        </figure>
+        <div className="mt-6 flex items-center justify-center gap-4">
+          <button onClick={() => setI((i - 1 + n) % n)} className="rounded-full bg-white p-3 shadow" aria-label="Previous review"><ChevronLeft /></button>
+          <span className="text-sm text-navy-700">{i + 1} / {n}</span>
+          <button onClick={() => setI((i + 1) % n)} className="rounded-full bg-white p-3 shadow" aria-label="Next review"><ChevronRight /></button>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+export function FAQ() {
+  const [open, setOpen] = useState(0)
+  return (
+    <section className="bg-white py-20" id="faq">
+      <div className="mx-auto max-w-3xl px-4 sm:px-6">
+        <SectionHeading eyebrow="FAQ" title="Frequently asked questions." />
+        <div className="space-y-3">
+          {faqs.map((f, idx) => (
+            <Reveal key={f.q} delay={idx * 70} variant="from-left"><div className="rounded-2xl border border-navy-900/10 transition-colors hover:border-aqua-300">
+              <h3>
+                <button className="flex w-full items-center justify-between gap-4 p-5 text-left font-semibold text-navy-900" aria-expanded={open === idx}
+                  aria-controls={`faq-${idx}`} id={`faq-btn-${idx}`} onClick={() => setOpen(open === idx ? -1 : idx)}>
+                  {f.q}<ChevronDown aria-hidden="true" className={`shrink-0 text-aqua-500 transition ${open === idx ? 'rotate-180' : ''}`} />
+                </button>
+              </h3>
+              <div id={`faq-${idx}`} role="region" aria-labelledby={`faq-btn-${idx}`} aria-hidden={open !== idx} className={`faq-panel ${open === idx ? 'open' : ''}`}><div><p className="px-5 pb-5 text-navy-700/90">{f.a}</p></div></div>
+            </div></Reveal>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+export function Contact() {
+  const mapsHref = site.mapsLink || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(site.address)}`
+  const items = [[Phone, 'Phone', site.phone], [MessageCircle, 'WhatsApp', site.phone],
+    [Mail, 'Email', site.email], [MapPin, 'Address', site.address], [Navigation, 'Service Areas', site.serviceAreas], [Clock, 'Opening Hours', site.hours]]
+  return (
+    <section id="contact" className="bg-aqua-50 py-20">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6">
+        <SectionHeading eyebrow="Contact" title="Let's Make Every Drop Count." />
+        <div className="grid gap-8 lg:grid-cols-2">
+          <Reveal>
+            <ul className="space-y-4 rounded-3xl bg-white p-6 shadow">
+              {items.map(([I, k, v]) => (
+                <li key={k} className="card-tilt flex gap-3 rounded-xl p-1"><span className="icon-wiggle grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-aqua-100 text-aqua-500"><I size={20} aria-hidden="true" /></span>
+                  <div><p className="text-sm font-semibold text-navy-800">{k}</p><p className="text-navy-700">{v}</p></div></li>
+              ))}
+            </ul>
+            <div className="mt-5 grid gap-3 sm:grid-cols-2">
+              <a href={telLink()} className={`${btn.base} ${btn.dark}`}><Phone size={16} aria-hidden="true" /> Call Now</a>
+              <a href={whatsappLink('Hello, I would like to know more about your water purifier products and services.')} target="_blank" rel="noopener noreferrer" className={`${btn.base} ${btn.whatsapp}`}><MessageCircle size={16} aria-hidden="true" /> WhatsApp Us</a>
+              <a href={mapsHref} target="_blank" rel="noopener noreferrer" className={`${btn.base} ${btn.outline}`}><Navigation size={16} aria-hidden="true" /> Get Directions</a>
+              <a href="#booking" className={`${btn.base} ${btn.primary}`}><Send size={16} aria-hidden="true" /> Send an Enquiry</a>
+            </div>
+          </Reveal>
+          <Reveal>
+            {site.mapEmbedUrl
+              ? <iframe title="Business location map" src={site.mapEmbedUrl} loading="lazy" referrerPolicy="no-referrer-when-downgrade" className="h-full min-h-80 w-full rounded-3xl border-0 shadow" />
+              : <div className="grid h-full min-h-80 place-items-center rounded-3xl border-2 border-dashed border-aqua-300 bg-white p-6 text-center text-navy-700"><div><MapPin className="mx-auto mb-2 text-aqua-500" aria-hidden="true" />Map appears here once the business location is added in <code>src/config/site.js</code>.</div></div>}
+          </Reveal>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+export function Footer() {
+  const social = [[Instagram, 'Instagram', site.social.instagram], [Facebook, 'Facebook', site.social.facebook]]
+  const col = 'mb-3 font-bold text-white'
+  const a = 'text-aqua-100/80 hover:text-aqua-300'
+  return (
+    <footer className="relative overflow-hidden bg-navy-950 text-white">
+      <Bubbles count={10} dark />
+      <Droplet className="animate-float absolute -right-4 -top-4 h-32 w-32 text-aqua-500/10" />
+      <div className="relative mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:grid-cols-2 sm:px-6 lg:grid-cols-4">
+        <div><Logo light /><p className="mt-3 text-sm text-aqua-300">{site.tagline}</p>
+          <div className="mt-4 flex gap-3">
+            {social.map(([I, label, href]) => href
+              ? <a key={label} href={href} target="_blank" rel="noopener noreferrer" aria-label={label} className="rounded-full bg-white/10 p-2 hover:bg-aqua-500"><I size={18} /></a>
+              : <span key={label} title={`${label} link not set`} className="rounded-full bg-white/5 p-2 opacity-50"><I size={18} aria-label={`${label} (not set)`} /></span>)}
+          </div></div>
+        <div><h3 className={col}>Quick Links</h3><ul className="space-y-2 text-sm">
+          {[['Home', '#home'], ['Water Purifiers', '#products'], ['Our Services', '#services'], ['About Us', '#about'], ['Customer Reviews', '#reviews'], ['Contact', '#contact']].map(([l, h]) => <li key={h}><a className={a} href={h}>{l}</a></li>)}</ul></div>
+        <div><h3 className={col}>Products & Services</h3><ul className="space-y-2 text-sm">
+          {products.map((p) => <li key={p.id}><a className={a} href="#products">{p.name}</a></li>)}
+          {services.slice(0, 3).map((s) => <li key={s.id}><a className={a} href="#services">{s.title}</a></li>)}</ul></div>
+        <div><h3 className={col}>Contact</h3><ul className="space-y-2 text-sm text-aqua-100/80">
+          <li>{site.phone}</li><li>{site.email}</li><li>{site.address}</li><li>{site.hours}</li></ul></div>
+      </div>
+      <div className="relative border-t border-white/10 px-4 py-5 text-center text-sm text-aqua-100/70">
+        <p>© {new Date().getFullYear()} {site.name}. All rights reserved.
+          {site.privacyUrl && <> · <a className="hover:text-aqua-300" href={site.privacyUrl}>Privacy Policy</a></>}
+          {site.termsUrl && <> · <a className="hover:text-aqua-300" href={site.termsUrl}>Terms</a></>}</p>
+      </div>
+    </footer>
+  )
+}

@@ -1,86 +1,59 @@
-import React, { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react'
+import { Menu, X, Droplets } from 'lucide-react'
+import { site } from '../config/site'
+import { btn } from './styles'
+import ThemeToggle from './ThemeToggle'
 
-const Navbar = () => {
-  const [scrolled, setScrolled] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+const links = [
+  ['Home', '#home'], ['Water Purifiers', '#products'], ['Our Services', '#services'],
+  ['About Us', '#about'], ['Customer Reviews', '#reviews'], ['Contact', '#contact'],
+]
 
-  useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 50);
-    };
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
-
+export function Logo({ light = false }) {
   return (
-    <nav 
-      className={`fixed w-full top-0 z-50 transition-all duration-300 ${
-        scrolled ? 'py-4 bg-opacity-90 backdrop-blur-md bg-[#0a1929]/80 shadow-lg' : 'py-6 bg-transparent'
-      }`}
-      style={{
-        background: scrolled ? 'rgba(10, 25, 41, 0.8)' : 'transparent',
-        backdropFilter: scrolled ? 'blur(10px)' : 'none',
-        borderBottom: scrolled ? '1px solid rgba(255,255,255,0.05)' : 'none'
-      }}
-    >
-      <div className="container flex justify-between items-center">
-        {/* Logo */}
-        <a href="#" className="flex items-center gap-2 group">
-          <div className="w-10 h-10 rounded-full bg-gradient-to-br from-cyan-400 to-blue-600 flex items-center justify-center text-white font-bold text-xl shadow-glow group-hover:scale-110 transition-transform">
-            P
-          </div>
-          <span className="text-2xl font-bold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-white to-cyan-200">
-            PureFlow
-          </span>
-        </a>
+    <a href="#home" className="flex items-center gap-2 font-bold" aria-label={`${site.name} home`}>
+      {site.logoUrl
+        ? <img src={site.logoUrl} alt="" className="h-9 w-9 object-contain" />
+        : <span className="grid h-9 w-9 place-items-center rounded-full bg-aqua-500 text-white transition-transform hover:rotate-[360deg] duration-700"><Droplets size={20} /></span>}
+      <span className={light ? 'text-white' : 'text-navy-900'}>{site.name}</span>
+    </a>
+  )
+}
 
-        {/* Desktop Links */}
-        <div className="hidden md:flex items-center gap-8">
-          {['Features', 'Products', 'Technology', 'Contact'].map((item) => (
-            <a 
-              key={item} 
-              href={`#${item.toLowerCase()}`}
-              className="text-sm font-medium text-gray-300 hover:text-white transition-colors relative after:content-[''] after:absolute after:bottom-[-4px] after:left-0 after:w-0 after:h-[2px] after:bg-cyan-400 after:transition-all hover:after:w-full"
-            >
-              {item}
-            </a>
-          ))}
-        </div>
-
-        {/* CTA Button */}
-        <div className="hidden md:block">
-          <button className="btn btn-primary text-sm px-6 py-2.5">
-            Get Started
+export default function Navbar() {
+  const [open, setOpen] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
+  useEffect(() => {
+    const on = () => setScrolled(window.scrollY > 20)
+    on(); window.addEventListener('scroll', on, { passive: true })
+    return () => window.removeEventListener('scroll', on)
+  }, [])
+  return (
+    <header className={`sticky top-0 z-50 border-b border-navy-900/5 bg-white/90 backdrop-blur transition-all duration-300 ${scrolled ? 'shadow-lg shadow-navy-900/10' : ''}`}>
+      <nav className={`mx-auto flex max-w-7xl items-center justify-between px-4 transition-all duration-300 sm:px-6 ${scrolled ? 'py-2' : 'py-3.5'}`} aria-label="Primary">
+        <Logo />
+        <ul className="hidden items-center gap-6 text-sm font-medium text-navy-800 lg:flex">
+          {links.map(([l, h]) => <li key={h}><a href={h} className="relative py-1 transition-colors hover:text-aqua-500 after:absolute after:inset-x-0 after:-bottom-0.5 after:h-0.5 after:origin-left after:scale-x-0 after:bg-aqua-500 after:transition-transform hover:after:scale-x-100">{l}</a></li>)}
+        </ul>
+        <div className="flex items-center gap-3">
+          <ThemeToggle />
+          <a href="#booking" className={`${btn.base} ${btn.primary} hidden lg:inline-flex`}>Book a Service</a>
+          <button className="rounded-lg p-2 text-navy-900 lg:hidden" onClick={() => setOpen(!open)}
+            aria-expanded={open} aria-controls="mobile-menu" aria-label={open ? 'Close menu' : 'Open menu'}>
+            {open ? <X /> : <Menu />}
           </button>
         </div>
-
-        {/* Mobile Menu Toggle */}
-        <button 
-          className="md:hidden text-white text-2xl"
-          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-        >
-          {mobileMenuOpen ? '×' : '☰'}
-        </button>
-      </div>
-
-      {/* Mobile Menu */}
-      <div className={`md:hidden absolute top-full left-0 w-full bg-[#0a1929] border-b border-white/10 overflow-hidden transition-all duration-300 ${mobileMenuOpen ? 'max-h-96 py-4' : 'max-h-0'}`}>
-        <div className="container flex flex-col gap-4">
-          {['Features', 'Products', 'Technology', 'Contact'].map((item) => (
-            <a 
-              key={item} 
-              href={`#${item.toLowerCase()}`}
-              className="text-gray-300 hover:text-cyan-400 font-medium py-2"
-              onClick={() => setMobileMenuOpen(false)}
-            >
-              {item}
-            </a>
-          ))}
-          <button className="btn btn-primary w-full mt-2">Get Started</button>
+      </nav>
+      {open && (
+        <div id="mobile-menu" className="anim-slide-in border-t border-navy-900/5 bg-white px-4 pb-5 lg:hidden">
+          <ul className="flex flex-col py-2">
+            {links.map(([l, h]) => (
+              <li key={h}><a href={h} onClick={() => setOpen(false)} className="block py-3 font-medium text-navy-800">{l}</a></li>
+            ))}
+          </ul>
+          <a href="#booking" onClick={() => setOpen(false)} className={`${btn.base} ${btn.primary} w-full`}>Book a Service</a>
         </div>
-      </div>
-    </nav>
-  );
-};
-
-export default Navbar;
+      )}
+    </header>
+  )
+}
