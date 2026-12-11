@@ -83,7 +83,7 @@ export function FAQ() {
 export function Contact() {
   const mapsHref = site.mapsLink || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(site.address)}`
   const items = [[Phone, 'Phone', [site.phone, site.phone2].filter(Boolean).join(' · ')], [MessageCircle, 'WhatsApp', site.phone],
-    [Mail, 'Email', site.email], [MapPin, 'Address', site.address], [Navigation, 'Service Areas', site.serviceAreas], [Clock, 'Opening Hours', site.hours]]
+    [Mail, 'Email', <a key="m" className="underline hover:text-aqua-500" href={`mailto:${site.email}`}>{site.email}</a>], [MapPin, 'Address', site.address], [Navigation, 'Service Areas', site.serviceAreas], [Clock, 'Opening Hours', site.hours]]
   return (
     <section id="contact" className="bg-aqua-50 py-20">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">

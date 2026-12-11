@@ -16,10 +16,10 @@ export const site = {
   countryCode: '91',
   // Second number (shown in Contact and footer; optional)
   phone2: '+91 75105 71477',
-  email: '[YOUR EMAIL ADDRESS]',
-  address: '[YOUR BUSINESS ADDRESS]',
-  serviceAreas: 'Calicut, Malappuram',
-  hours: '[YOUR BUSINESS HOURS]',
+  email: 'technokarad70@gmail.com',
+  address: 'Techno Water Solution, Near Indian Oil Petrol Pump, Vazhakkad Road, Karad, Malappuram, Kerala 673633',
+  serviceAreas: 'All Kerala',
+  hours: '9:00 AM to 6:00 PM',
 
   // Paste a Google Maps *embed* URL here once the real location is known.
   mapEmbedUrl: '',
