@@ -1,7 +1,7 @@
 /* eslint-disable no-unused-vars -- JSX usage of destructured icon components */
 import { useState } from 'react'
 import { ChevronDown, ChevronLeft, ChevronRight, MapPin, Phone, Mail, Clock, Navigation, MessageCircle, Send, Star } from 'lucide-react'
-import { site, testimonials, faqs, products, services } from '../config/site'
+import { site, testimonials, faqs, services } from '../config/site'
 import { Bubbles, SectionHeading, Reveal, Droplet, PurifierIllustration, Facebook, Instagram } from './ui'
 import { btn } from './styles'
 import { Logo } from './Navbar'
@@ -9,7 +9,7 @@ import { whatsappLink, telLink } from '../lib/whatsapp'
 
 export function About() {
   const rows = [['Company Name', site.name], ['Business Location', site.address], ['Service Coverage Area', site.serviceAreas],
-    ['Contact Details', `${site.phone} · ${site.email}`], ['Business Hours', site.hours]]
+    ['Contact Details', `${[site.phone, site.phone2].filter(Boolean).join(' · ')} · ${site.email}`], ['Business Hours', site.hours]]
   return (
     <section id="about" className="bg-white py-20">
       <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-2">
@@ -21,7 +21,7 @@ export function About() {
         <Reveal variant="from-right">
           <p className="mb-2 text-sm font-semibold uppercase tracking-widest text-aqua-500">About Us</p>
           <h2 className="text-3xl font-bold text-navy-900 sm:text-4xl">Your Trusted Partner for Better Water.</h2>
-          <p className="mt-4 text-navy-700/90">We focus on water purifier sales, installation, repair, maintenance and customer support, helping homes and businesses choose suitable purifiers and keep them running reliably.</p>
+          <p className="mt-4 text-navy-700/90">We provide domestic, commercial and industrial water purification solutions: water purifier sales, installation, repair, maintenance and customer support, helping homes and businesses get clean, safe drinking water.</p>
           <dl className="mt-6 divide-y divide-navy-900/10 rounded-2xl border border-navy-900/10">
             {rows.map(([k, v]) => <div key={k} className="grid gap-1 p-4 sm:grid-cols-3"><dt className="font-semibold text-navy-800">{k}</dt><dd className="sm:col-span-2 text-navy-700">{v}</dd></div>)}
           </dl>
@@ -82,7 +82,7 @@ export function FAQ() {
 
 export function Contact() {
   const mapsHref = site.mapsLink || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(site.address)}`
-  const items = [[Phone, 'Phone', site.phone], [MessageCircle, 'WhatsApp', site.phone],
+  const items = [[Phone, 'Phone', [site.phone, site.phone2].filter(Boolean).join(' · ')], [MessageCircle, 'WhatsApp', site.phone],
     [Mail, 'Email', site.email], [MapPin, 'Address', site.address], [Navigation, 'Service Areas', site.serviceAreas], [Clock, 'Opening Hours', site.hours]]
   return (
     <section id="contact" className="bg-aqua-50 py-20">
@@ -132,10 +132,10 @@ export function Footer() {
         <div><h3 className={col}>Quick Links</h3><ul className="space-y-2 text-sm">
           {[['Home', '#home'], ['Water Purifiers', '#products'], ['Our Services', '#services'], ['About Us', '#about'], ['Customer Reviews', '#reviews'], ['Contact', '#contact']].map(([l, h]) => <li key={h}><a className={a} href={h}>{l}</a></li>)}</ul></div>
         <div><h3 className={col}>Products & Services</h3><ul className="space-y-2 text-sm">
-          {products.map((p) => <li key={p.id}><a className={a} href="#products">{p.name}</a></li>)}
+          {['Domestic Water Purifiers', 'Commercial & Industrial Systems', 'RO Plants', 'Water Dispensers'].map((n) => <li key={n}><a className={a} href="#products">{n}</a></li>)}
           {services.slice(0, 3).map((s) => <li key={s.id}><a className={a} href="#services">{s.title}</a></li>)}</ul></div>
         <div><h3 className={col}>Contact</h3><ul className="space-y-2 text-sm text-aqua-100/80">
-          <li>{site.phone}</li><li>{site.email}</li><li>{site.address}</li><li>{site.hours}</li></ul></div>
+          <li>{[site.phone, site.phone2].filter(Boolean).join(' · ')}</li><li>{site.email}</li><li>{site.address}</li><li>{site.hours}</li></ul></div>
       </div>
       <div className="relative border-t border-white/10 px-4 py-5 text-center text-sm text-aqua-100/70">
         <p>© {new Date().getFullYear()} {site.name}. All rights reserved.

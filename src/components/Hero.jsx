@@ -1,5 +1,6 @@
 /* eslint-disable no-unused-vars -- JSX usage of destructured icon components */
 import { MessageCircle, ShieldCheck, Wrench, Headset } from 'lucide-react'
+import { site } from '../config/site'
 import { Bubbles, Droplet, PurifierIllustration, Wave } from './ui'
 import { btn } from './styles'
 import { whatsappLink } from '../lib/whatsapp'
@@ -14,8 +15,9 @@ export default function Hero() {
       <Droplet className="animate-float absolute bottom-40 right-[8%] h-14 w-14 text-aqua-300/40 [animation-delay:-3s]" />
       <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 pb-24 pt-12 sm:px-6 lg:grid-cols-2 lg:pt-20">
         <div>
-          <p style={{ '--d': '0ms' }} className="anim-pop mb-4 inline-block rounded-full bg-aqua-100 px-4 py-1 text-sm font-semibold text-navy-800">Pure Water. Healthy Living.</p>
+          <p style={{ '--d': '0ms' }} className="anim-pop mb-4 inline-block rounded-full bg-aqua-100 px-4 py-1 text-sm font-semibold text-navy-800">{site.tagline}</p>
           <h1 style={{ '--d': '150ms' }} className="anim-left text-4xl font-extrabold leading-tight text-navy-900 sm:text-5xl lg:text-6xl">Pure Water for Every Home.</h1>
+          {site.sloganMl && <p lang="ml" style={{ '--d': '250ms' }} className="anim-up mt-3 text-lg font-semibold text-aqua-500">{site.sloganMl}</p>}
           <p style={{ '--d': '350ms' }} className="anim-up mt-5 max-w-xl text-lg text-navy-700/85">
             Discover reliable water purification solutions, expert installation, and dependable after-sales service for your family's everyday needs.
           </p>

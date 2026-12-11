@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
-import { Wrench, Stethoscope, Filter, ClipboardCheck, CalendarCheck, Settings, UserCheck, BadgeIndianRupee, PackageCheck, CalendarClock, Building2, HeartHandshake, Droplet as DropletIcon } from 'lucide-react'
+import { Wrench, Stethoscope, Filter, ClipboardCheck, CalendarCheck, Settings, UserCheck, BadgeIndianRupee, PackageCheck, CalendarClock, Building2, HeartHandshake, Landmark, CreditCard, Truck, Droplet as DropletIcon } from 'lucide-react'
 
-const icons = { Wrench, Stethoscope, Filter, ClipboardCheck, CalendarCheck, Settings, UserCheck, BadgeIndianRupee, PackageCheck, CalendarClock, Building2, HeartHandshake }
+const icons = { Wrench, Stethoscope, Filter, ClipboardCheck, CalendarCheck, Settings, UserCheck, BadgeIndianRupee, PackageCheck, CalendarClock, Building2, HeartHandshake, Landmark, CreditCard, Truck }
 
 export function Icon({ name, ...props }) {
   const C = icons[name] || DropletIcon

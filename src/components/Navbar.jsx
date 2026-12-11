@@ -10,11 +10,19 @@ const links = [
 ]
 
 export function Logo({ light = false }) {
+  if (site.logoUrl) {
+    return (
+      <a href="#home" className="flex items-center" aria-label={`${site.name} home`}>
+        {/* White chip keeps the logo readable on dark backgrounds / dark theme */}
+        <span className="rounded-xl px-1.5 py-0.5" style={{ background: '#fff' }}>
+          <img src={site.logoUrl} alt={site.name} className={`w-auto object-contain ${light ? 'h-14' : 'h-11 sm:h-12'}`} />
+        </span>
+      </a>
+    )
+  }
   return (
     <a href="#home" className="flex items-center gap-2 font-bold" aria-label={`${site.name} home`}>
-      {site.logoUrl
-        ? <img src={site.logoUrl} alt="" className="h-9 w-9 object-contain" />
-        : <span className="grid h-9 w-9 place-items-center rounded-full bg-aqua-500 text-white transition-transform hover:rotate-[360deg] duration-700"><Droplets size={20} /></span>}
+      <span className="grid h-9 w-9 place-items-center rounded-full bg-aqua-500 text-white"><Droplets size={20} /></span>
       <span className={light ? 'text-white' : 'text-navy-900'}>{site.name}</span>
     </a>
   )

@@ -6,6 +6,8 @@ import NotFound from './components/NotFound'
 import Cursor from './components/Cursor'
 import Navbar from './components/Navbar'
 import Hero from './components/Hero'
+import Brands from './components/Brands'
+import Offers from './components/Offers'
 import Products from './components/Products'
 import { Services, WhyUs, HowItWorks } from './components/Services'
 import BookingForm from './components/BookingForm'
@@ -28,7 +30,9 @@ export default function App() {
       <Navbar />
       <main>
         <Hero />
+        <Brands />
         <Products />
+        <Offers />
         <Services onBook={setService} />
         <WhyUs />
         <HowItWorks />

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { AlertCircle, CheckCircle2, MessageCircle, Send } from 'lucide-react'
-import { site, services } from '../config/site'
+import { site, services, brands } from '../config/site'
 import { SectionHeading } from './ui'
 import { btn } from './styles'
 import { whatsappLink, serviceMessage } from '../lib/whatsapp'
@@ -86,7 +86,8 @@ export default function BookingForm({ service, setService }) {
             </select>
           </Field>
           <Field id="brand" label="Water Purifier Brand">
-            <input id="brand" className={input} value={f.brand} onChange={set('brand')} />
+            <input id="brand" list="brand-list" className={input} value={f.brand} onChange={set('brand')} />
+            <datalist id="brand-list">{brands.map((b) => <option key={b} value={b} />)}</datalist>
           </Field>
           <Field id="date" label="Preferred Appointment Date">
             <input id="date" type="date" min={new Date().toISOString().slice(0, 10)} className={input} value={f.date} onChange={set('date')} />
