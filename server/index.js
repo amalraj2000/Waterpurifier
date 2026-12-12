@@ -16,7 +16,7 @@ const COOKIE = 'tws_admin'
 const app = express()
 app.disable('x-powered-by')
 app.set('trust proxy', 1)
-app.use(express.json({ limit: '2mb' }))
+app.use(express.json({ limit: '4mb' }))
 
 // ---------- small helpers ----------
 const wrap = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next)
@@ -206,7 +206,7 @@ admin.post('/products/:id/images', wrap(async (req, res) => {
   const id = num(req.params.id)
   const m = /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/.exec(String(req.body.dataUrl || ''))
   if (!m) return res.status(400).json({ error: 'Upload a JPG, PNG or WebP image' })
-  if (m[2].length > 1_400_000) return res.status(413).json({ error: 'Image is too large' })
+  if (m[2].length > 3_000_000) return res.status(413).json({ error: 'Image is too large' })
   const exists = await db.execute({ sql: 'SELECT 1 FROM products WHERE id = ?', args: [id] })
   if (!exists.rows[0]) return res.status(404).json({ error: 'Product not found' })
   const max = await db.execute({ sql: 'SELECT COALESCE(MAX(sort_order), -1) + 1 AS n FROM product_images WHERE product_id = ?', args: [id] })

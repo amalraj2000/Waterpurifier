@@ -15,14 +15,14 @@ const btnD = `${btnBase} border border-red-200 bg-white text-red-700 hover:bg-re
 const isActive = (s) => s !== 'draft'
 const statusText = (s) => (s === 'draft' ? 'Inactive (hidden)' : s === 'out_of_stock' ? 'Active (out of stock)' : 'Active (on website)')
 
-// Resize in the browser so uploads stay small (max 900px, JPEG).
+// Resize in the browser so uploads stay small (max 1400px, JPEG, never cropped).
 async function toDataUrl(file) {
   const bmp = await createImageBitmap(file)
-  const scale = Math.min(1, 900 / Math.max(bmp.width, bmp.height))
+  const scale = Math.min(1, 1400 / Math.max(bmp.width, bmp.height))
   const c = document.createElement('canvas')
   c.width = Math.round(bmp.width * scale); c.height = Math.round(bmp.height * scale)
   const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height); ctx.drawImage(bmp, 0, 0, c.width, c.height)
-  return c.toDataURL('image/jpeg', 0.82)
+  return c.toDataURL('image/jpeg', 0.86)
 }
 
 // ---------- small building blocks ----------
@@ -151,7 +151,7 @@ function ProductForm({ product, categories, onClose, onSaved, notify }) {
 
   async function pick(e) {
     const files = [...e.target.files]; e.target.value = ''
-    try { setStaged([...staged, ...(await Promise.all(files.map(toDataUrl)))]) } catch { setErr('Could not read that image. Please use a JPG, PNG or WebP photo.') }
+    try { setStaged([...staged, ...(await Promise.all(files.map(toDataUrl)))]) } catch { setErr('Could not read that image. Try a different photo (JPG, PNG, WebP, GIF, BMP, AVIF).') }
   }
   async function removeImage(id) {
     try { await api(`/api/admin/images/${id}`, { method: 'DELETE' }); setImages(images.filter((i) => i.id !== id)); notify('Photo deleted') } catch (x) { setErr(x.message) }
@@ -199,7 +199,7 @@ function ProductForm({ product, categories, onClose, onSaved, notify }) {
         <Section title="3. Photos">
           <p className="text-sm text-slate-600">The <strong>first photo</strong> is the main one shown on the website. Use clear photos on a plain background.</p>
           <button type="button" className={`${btnP} w-full sm:w-auto`} onClick={() => fileRef.current.click()}><ImagePlus size={18} /> Add photos</button>
-          <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp" multiple className="hidden" onChange={pick} />
+          <input ref={fileRef} type="file" accept="image/*" multiple className="hidden" onChange={pick} />
           {!images.length && !staged.length && <p className="rounded-xl border-2 border-dashed border-slate-300 p-5 text-center text-sm text-slate-500">No photos yet</p>}
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             {images.map((im, k) => (
