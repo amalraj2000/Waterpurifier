@@ -42,7 +42,7 @@ function Gallery({ product }) {
           <div ref={ref} onScroll={onScroll} className="no-scrollbar flex aspect-square snap-x snap-mandatory overflow-x-auto scroll-smooth sm:aspect-auto sm:h-72 md:h-[24rem]" role="group" aria-roledescription="carousel" aria-label={`${product.name} photos`}>
             {imgs.map((m, k) => (
               <div key={m.id} className="grid h-full w-full shrink-0 snap-center place-items-center" role="group" aria-roledescription="slide" aria-label={`Photo ${k + 1} of ${imgs.length}`}>
-                <img src={m.url} alt={k === 0 ? product.name : `${product.name}, photo ${k + 1}`} loading={k === 0 ? 'eager' : 'lazy'} className="h-full w-full object-contain p-1" draggable="false" />
+                <img src={m.url} alt={k === 0 ? product.name : `${product.name}, photo ${k + 1}`} loading={k === 0 ? 'eager' : 'lazy'} className="h-full w-full object-contain" draggable="false" />
               </div>
             ))}
           </div>

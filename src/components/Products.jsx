@@ -25,10 +25,10 @@ export function ProductCard({ product, onDetails }) {
   const desc = clip(product.description, 100)
   return (
     <article onClick={() => onDetails(product)} className="card-tilt flex h-full cursor-pointer flex-col overflow-hidden rounded-3xl border border-navy-900/10 bg-white shadow-sm">
-      <button type="button" onClick={(e) => { e.stopPropagation(); onDetails(product) }} aria-label={`View details of ${product.name}`} className="relative grid aspect-square w-full place-items-center overflow-hidden sm:aspect-auto sm:h-56" style={{ background: product.images?.[0] ? '#fff' : undefined }}>
+      <button type="button" onClick={(e) => { e.stopPropagation(); onDetails(product) }} aria-label={`View details of ${product.name}`} className="relative grid w-full place-items-center overflow-hidden bg-white" style={{ background: product.images?.[0] ? '#fff' : undefined }}>
         {product.images?.[0]?.url
-          ? <img src={product.images[0].url} alt="" loading="lazy" decoding="async" className="h-full w-full object-contain p-1.5 sm:p-3" />
-          : <span className="grid h-full w-full place-items-center bg-aqua-50"><PurifierIllustration className="img-zoom h-36" /></span>}
+          ? <img src={product.images[0].url} alt="" loading="lazy" decoding="async" className="block h-auto max-h-80 w-full object-contain" />
+          : <span className="grid h-56 w-full place-items-center bg-aqua-50"><PurifierIllustration className="img-zoom h-36" /></span>}
         {out && <span className="absolute left-3 top-3 rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-amber-900 shadow">Out of stock</span>}
       </button>
       <div className="flex flex-1 flex-col p-5">
