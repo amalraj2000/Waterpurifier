@@ -44,6 +44,7 @@ function requireAuth(req, res, next) {
 // ---------- login (rate limited) ----------
 const attempts = new Map()
 function limited(ip) {
+  if (process.env.LOGIN_RATE_LIMIT === 'off') return false
   const now = Date.now(), e = attempts.get(ip)
   if (!e || e.reset < now) { attempts.set(ip, { n: 1, reset: now + 15 * 60_000 }); return false }
   return ++e.n > 8
