@@ -1,6 +1,6 @@
 /* eslint-disable no-unused-vars -- JSX usage of destructured icon components */
 import { useState } from 'react'
-import { ChevronDown, ChevronLeft, ChevronRight, MapPin, Phone, Mail, Clock, Navigation, MessageCircle, Send, Star } from 'lucide-react'
+import { Lock, ChevronDown, ChevronLeft, ChevronRight, MapPin, Phone, Mail, Clock, Navigation, MessageCircle, Send, Star } from 'lucide-react'
 import { site, testimonials, faqs, services } from '../config/site'
 import { Bubbles, SectionHeading, Reveal, Droplet, PurifierIllustration, Facebook, Instagram } from './ui'
 import { btn } from './styles'
@@ -141,6 +141,7 @@ export function Footer() {
         <p>© {new Date().getFullYear()} {site.name}. All rights reserved.
           {site.privacyUrl && <> · <a className="hover:text-aqua-300" href={site.privacyUrl}>Privacy Policy</a></>}
           {site.termsUrl && <> · <a className="hover:text-aqua-300" href={site.termsUrl}>Terms</a></>}</p>
+        <a href="/admin" className="mt-3 inline-flex items-center gap-2 rounded-full border border-aqua-300/40 px-4 py-1.5 text-xs font-semibold text-aqua-100 transition hover:bg-aqua-500 hover:text-white"><Lock size={14} aria-hidden="true" /> Admin Login</a>
       </div>
     </footer>
   )

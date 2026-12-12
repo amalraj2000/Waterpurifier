@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { ScrollProgress } from './components/ui'
 import { MessageCircle } from 'lucide-react'
 import { whatsappLink } from './lib/whatsapp'
@@ -15,15 +15,19 @@ import MobileBar from './components/MobileBar'
 import BookingForm from './components/BookingForm'
 import { About, Testimonials, FAQ, Contact, Footer } from './components/Info'
 
-const isHome = () => {
+const Admin = lazy(() => import('./components/Admin'))
+
+const route = () => {
   const base = import.meta.env.BASE_URL.replace(/\/$/, '')
   const path = window.location.pathname.replace(base, '').replace(/\/(index\.html)?$/, '')
-  return path === ''
+  return path === '' ? 'home' : path === '/admin' ? 'admin' : 'other'
 }
 
 export default function App() {
   const [service, setService] = useState('')
-  if (!isHome()) return <><Cursor /><NotFound /></>
+  const r = route()
+  if (r === 'admin') return <Suspense fallback={<p className="p-8 text-center">Loading…</p>}><Admin /></Suspense>
+  if (r !== 'home') return <><Cursor /><NotFound /></>
   return (
     <>
       <Cursor />

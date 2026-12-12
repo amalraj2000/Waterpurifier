@@ -1,16 +1,20 @@
-# React + Vite
+# Techno Water Solution website
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+React + Vite + Tailwind front end, with a small Express API and a Turso (libSQL) database
+for the admin dashboard.
 
-Currently, two official plugins are available:
+## Run locally
+1. Copy `.env.example` to `.env` and fill it in (Turso URL + token, `SESSION_SECRET`, first admin login).
+2. `npm install`
+3. `npm run dev` starts the API (port 8787) and the site (port 5173, `/api` is proxied).
+4. Admin dashboard: http://localhost:5173/admin
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+`.env` holds secrets and is git-ignored. Never commit it.
 
-## React Compiler
+## Production
+`npm run build`, then `npm start` (serves the site and API together; needs a Node host with the same env vars).
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Admin dashboard
+Sign in at `/admin` to add, edit, hide or delete categories and products, set status
+(Active / Out of stock / Draft), and upload photos. Changes show on the home page straight away.
+Site-wide text (contact details, offers, FAQs) is still edited in `src/config/site.js`.

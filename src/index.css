@@ -172,7 +172,7 @@ body { transition: background-color .4s ease, color .4s ease; }
 .dark body { background: #04132b; color: #d9f5fd; }
 /* surfaces */
 .dark .bg-white { background-color: #0a2347; }
-.dark .bg-white\/90 { background-color: rgba(4, 19, 43, .9); }
+.dark .bg-white\/90, .dark .bg-white\/95 { background-color: rgba(4, 19, 43, .96); }
 .dark .bg-aqua-50 { background-color: #061a38; }
 .dark .bg-aqua-100 { background-color: rgba(34, 195, 238, .16); }
 .dark .card-tilt.bg-white { background-color: #0d2d5c; }
@@ -217,9 +217,30 @@ body { transition: background-color .4s ease, color .4s ease; }
 
 /* ================= Performance ================= */
 /* Skip rendering work for sections that are off-screen */
-main > section:not(#home) { content-visibility: auto; contain-intrinsic-size: auto 720px; }
+#root > main > section:not(#home) { content-visibility: auto; contain-intrinsic-size: auto 720px; }
 .animate-wave, .animate-float, .water-slosh, .bubbles i { will-change: transform; }
 .bubbles { contain: strict; }
 .reveal { will-change: opacity, transform; }
 .reveal.in { will-change: auto; }
 @media (max-width: 767px) { .bubbles i:nth-child(n+5) { display: none; } .animate-wave { animation-duration: 24s; } }
+
+/* Admin dashboard uses the normal system cursor */
+html.admin-area, html.admin-area body { cursor: auto !important; }
+html.admin-area :is(a, button, select, summary, label, [role="button"], [role="switch"], input[type="checkbox"], input[type="file"]) { cursor: pointer !important; }
+html.admin-area :is(input:not([type="checkbox"]):not([type="file"]), textarea) { cursor: text !important; }
+
+/* ---- product pop-up ---- */
+@keyframes modalFade { from { opacity: 0 } to { opacity: 1 } }
+@keyframes modalUp { from { opacity: 0; transform: translateY(48px) } to { opacity: 1; transform: none } }
+@keyframes modalZoom { from { opacity: 0; transform: scale(.94) translateY(12px) } to { opacity: 1; transform: none } }
+@keyframes imgIn { from { opacity: 0; transform: scale(.96) } to { opacity: 1; transform: none } }
+.modal-fade { animation: modalFade .2s ease; }
+.modal-pop { animation: modalUp .35s cubic-bezier(.2,.8,.2,1); }
+@media (min-width: 640px) { .modal-pop { animation: modalZoom .3s cubic-bezier(.2,.8,.2,1); } }
+.modal-img { animation: imgIn .3s ease; }
+.dark .to-aqua-100 { --tw-gradient-to: #0f3a6b; }
+@media (prefers-reduced-motion: reduce) { .modal-fade, .modal-pop, .modal-img { animation: none; } }
+
+.dark .text-\[\#128c4a\] { color: #4ade80; }
+.no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
