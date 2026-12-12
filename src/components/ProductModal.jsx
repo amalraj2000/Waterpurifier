@@ -34,20 +34,20 @@ function Gallery({ product }) {
     return () => window.removeEventListener('keydown', k)
   })
   return (
-    <div className="relative shrink-0 overflow-hidden bg-gradient-to-br from-aqua-50 to-aqua-100 p-4 sm:p-6 md:flex md:flex-col md:justify-center">
+    <div className="relative shrink-0 overflow-hidden bg-gradient-to-br from-aqua-50 to-aqua-100 p-2 sm:p-6 md:flex md:flex-col md:justify-center">
       <Droplet className="animate-float absolute -left-3 top-6 h-12 w-12 text-aqua-300/40" />
       <Droplet className="animate-float absolute -right-2 bottom-24 h-16 w-16 text-aqua-300/30 [animation-delay:-2s]" />
       <div className="relative mx-auto w-full max-w-md overflow-hidden rounded-3xl shadow-xl ring-1 ring-black/5" style={{ background: '#fff' }}>
         {imgs.length ? (
-          <div ref={ref} onScroll={onScroll} className="no-scrollbar flex h-60 snap-x snap-mandatory overflow-x-auto scroll-smooth sm:h-72 md:h-[24rem]" role="group" aria-roledescription="carousel" aria-label={`${product.name} photos`}>
+          <div ref={ref} onScroll={onScroll} className="no-scrollbar flex aspect-square snap-x snap-mandatory overflow-x-auto scroll-smooth sm:aspect-auto sm:h-72 md:h-[24rem]" role="group" aria-roledescription="carousel" aria-label={`${product.name} photos`}>
             {imgs.map((m, k) => (
               <div key={m.id} className="grid h-full w-full shrink-0 snap-center place-items-center" role="group" aria-roledescription="slide" aria-label={`Photo ${k + 1} of ${imgs.length}`}>
-                <img src={m.url} alt={k === 0 ? product.name : `${product.name}, photo ${k + 1}`} loading={k === 0 ? 'eager' : 'lazy'} className="h-full w-full object-contain p-3" draggable="false" />
+                <img src={m.url} alt={k === 0 ? product.name : `${product.name}, photo ${k + 1}`} loading={k === 0 ? 'eager' : 'lazy'} className="h-full w-full object-contain p-1" draggable="false" />
               </div>
             ))}
           </div>
         ) : (
-          <div className="grid h-60 place-items-center sm:h-72 md:h-[24rem]"><PurifierIllustration className="h-4/5" /></div>
+          <div className="grid aspect-square place-items-center sm:aspect-auto sm:h-72 md:h-[24rem]"><PurifierIllustration className="h-4/5" /></div>
         )}
         {imgs.length > 1 && (
           <>
