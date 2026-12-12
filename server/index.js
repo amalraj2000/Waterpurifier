@@ -225,7 +225,8 @@ app.use('/api/admin', admin)
 app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }))
 
 // ---------- production: serve the built site ----------
-if (PROD) {
+const ON_VERCEL = !!process.env.VERCEL // Vercel serves the built site itself
+if (PROD && !ON_VERCEL) {
   const dist = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'dist')
   app.use(express.static(dist, { maxAge: '1h' }))
   app.get('*', (req, res) => res.sendFile(path.join(dist, 'index.html')))
@@ -237,5 +238,8 @@ app.use((err, req, res, next) => { // eslint-disable-line no-unused-vars
 })
 
 await init()
-const port = Number(process.env.PORT) || 8787
-app.listen(port, () => console.log(`API listening on http://localhost:${port}`))
+if (!ON_VERCEL) {
+  const port = Number(process.env.PORT) || 8787
+  app.listen(port, () => console.log(`API listening on http://localhost:${port}`))
+}
+export default app
