@@ -259,12 +259,24 @@ export const products = [
 ]
 
 export const services = [
-  { id: 'installation', icon: 'Wrench', title: 'Installation', description: 'Professional installation of compatible water purifiers.' },
-  { id: 'repair', icon: 'Stethoscope', title: 'Repair and Troubleshooting', description: 'Diagnosis and repair of water purifier issues.' },
+  { id: 'installation', icon: 'Wrench', title: 'Installation & Uninstallation', description: 'Professional installation of compatible water purifiers, plus removal and re-installation when you move or renovate.' },
+  { id: 'repair', icon: 'Stethoscope', title: 'Repair and Troubleshooting', description: 'Diagnosis and repair of water purifier issues such as leaks, low flow, noise or a unit that will not start.' },
   { id: 'filter', icon: 'Filter', title: 'Filter Replacement', description: 'Replacement of compatible filters and other required components.' },
-  { id: 'maintenance', icon: 'ClipboardCheck', title: 'Regular Maintenance', description: 'Routine inspection, cleaning, and performance checks.' },
+  { id: 'servicing', icon: 'Settings', title: 'Water Purifier Servicing', description: 'Routine cleaning, inspection and performance checks to help maintain reliable operation.' },
   { id: 'amc', icon: 'CalendarCheck', title: 'Annual Maintenance Contracts', description: 'Maintenance plans based on customer requirements and product eligibility.' },
-  { id: 'servicing', icon: 'Settings', title: 'Water Purifier Servicing', description: 'General servicing to help maintain reliable purifier operation.' },
+  { id: 'commercial', icon: 'Building2', title: 'Commercial RO Service', description: 'Maintenance and breakdown support for commercial RO plants and multi-unit setups.' },
+]
+
+// "Know the signs": what the customer notices -> service to book
+export const symptoms = [
+  { sign: 'Water leaking from the purifier', service: 'Repair and Troubleshooting' },
+  { sign: 'Low or slow water flow', service: 'Repair and Troubleshooting' },
+  { sign: 'Unusual noise while running', service: 'Repair and Troubleshooting' },
+  { sign: 'Bad taste or smell in the water', service: 'Filter Replacement' },
+  { sign: 'Service alarm is on or filters are due', service: 'Water Purifier Servicing' },
+  { sign: 'Purifier will not start', service: 'Repair and Troubleshooting' },
+  { sign: 'Moving house or renovating', service: 'Installation & Uninstallation' },
+  { sign: 'Looking for yearly upkeep', service: 'Annual Maintenance Contracts' },
 ]
 
 export const whyUs = [

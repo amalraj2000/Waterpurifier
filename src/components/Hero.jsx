@@ -10,7 +10,7 @@ const benefits = [[ShieldCheck, 'Quality Products'], [Wrench, 'Professional Inst
 export default function Hero() {
   return (
     <section id="home" className="relative overflow-hidden bg-gradient-to-b from-aqua-50 to-white">
-      <Bubbles count={16} />
+      <Bubbles count={8} />
       <Droplet className="animate-float absolute left-[6%] top-24 h-10 w-10 text-aqua-300/50" />
       <Droplet className="animate-float absolute bottom-40 right-[8%] h-14 w-14 text-aqua-300/40 [animation-delay:-3s]" />
       <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 pb-24 pt-12 sm:px-6 lg:grid-cols-2 lg:pt-20">
@@ -38,7 +38,7 @@ export default function Hero() {
         </div>
         <div style={{ '--d': '300ms' }} className="anim-right relative mx-auto w-full max-w-md">
           <div className="spin-slow absolute -inset-6 rounded-full border-2 border-dashed border-aqua-300/60" aria-hidden="true" />
-          <div className="absolute inset-6 rounded-[3rem] bg-gradient-to-br from-aqua-300/50 to-aqua-500/30 blur-2xl glow-pulse" aria-hidden="true" />
+          <div className="absolute inset-6 rounded-[3rem] bg-gradient-to-br from-aqua-300/50 to-aqua-500/30 blur-2xl" aria-hidden="true" />
           <PurifierIllustration className="animate-float relative w-full drop-shadow-2xl" />
         </div>
       </div>

@@ -14,7 +14,7 @@ export function About() {
     <section id="about" className="bg-white py-20">
       <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-2">
         <Reveal variant="from-left" className="relative mx-auto w-full max-w-sm">
-          <div className="glow-pulse absolute inset-4 rounded-[3rem] bg-aqua-100" aria-hidden="true" />
+          <div className="absolute inset-4 rounded-[3rem] bg-aqua-100" aria-hidden="true" />
           <PurifierIllustration className="animate-float relative w-full" />
           <p className="relative mt-2 text-center text-xs text-navy-700/60">Placeholder illustration. Replace with a photo of your team or setup.</p>
         </Reveal>
@@ -120,7 +120,7 @@ export function Footer() {
   const a = 'text-aqua-100/80 hover:text-aqua-300'
   return (
     <footer className="relative overflow-hidden bg-navy-950 text-white">
-      <Bubbles count={10} dark />
+      <Bubbles count={4} dark />
       <Droplet className="animate-float absolute -right-4 -top-4 h-32 w-32 text-aqua-500/10" />
       <div className="relative mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:grid-cols-2 sm:px-6 lg:grid-cols-4">
         <div><Logo light /><p className="mt-3 text-sm text-aqua-300">{site.tagline}</p>
@@ -137,7 +137,7 @@ export function Footer() {
         <div><h3 className={col}>Contact</h3><ul className="space-y-2 text-sm text-aqua-100/80">
           <li>{[site.phone, site.phone2].filter(Boolean).join(' · ')}</li><li>{site.email}</li><li>{site.address}</li><li>{site.hours}</li></ul></div>
       </div>
-      <div className="relative border-t border-white/10 px-4 py-5 text-center text-sm text-aqua-100/70">
+      <div className="relative border-t border-white/10 px-4 py-5 pb-24 text-center lg:pb-5 text-sm text-aqua-100/70">
         <p>© {new Date().getFullYear()} {site.name}. All rights reserved.
           {site.privacyUrl && <> · <a className="hover:text-aqua-300" href={site.privacyUrl}>Privacy Policy</a></>}
           {site.termsUrl && <> · <a className="hover:text-aqua-300" href={site.termsUrl}>Terms</a></>}</p>

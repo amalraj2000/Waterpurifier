@@ -111,7 +111,7 @@ html.custom-cursor .cursor-dot, html.custom-cursor .cursor-ring { display: block
 .btn-lift:active { transform: scale(.97); }
 
 /* cards: tilt + shine + icon wiggle */
-.card-tilt { transition: transform .35s ease, box-shadow .35s ease; transform-style: preserve-3d; }
+.card-tilt { transition: transform .35s ease, box-shadow .35s ease; }
 .card-tilt:hover { transform: translateY(-8px) rotateX(2deg) rotateZ(-.4deg); box-shadow: 0 25px 50px -12px rgba(10,165,214,.35); }
 .card-tilt:hover .icon-wiggle { animation: wiggle .6s ease; }
 .card-tilt .img-zoom { transition: transform .6s ease; }
@@ -201,11 +201,25 @@ body { transition: background-color .4s ease, color .4s ease; }
 
 /* ---- brand marquee ---- */
 @keyframes marquee { to { transform: translateX(-50%) } }
-.brand-marquee { mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+.brand-marquee { position: relative; }
+.brand-marquee::before, .brand-marquee::after { content: ''; position: absolute; top: 0; bottom: 0; width: 8%; z-index: 1; pointer-events: none; }
+.brand-marquee::before { left: 0; background: linear-gradient(90deg, var(--fade, #fff), transparent); }
+.brand-marquee::after { right: 0; background: linear-gradient(270deg, var(--fade, #fff), transparent); }
+.dark .brand-marquee { --fade: #0a2347; }
+.brand-track { will-change: transform; }
 .brand-track { animation: marquee 28s linear infinite; }
 .brand-marquee:hover .brand-track, .brand-marquee:focus-within .brand-track { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) {
-  .brand-marquee { mask-image: none; }
   .brand-track { animation: none; width: auto; flex-wrap: wrap; justify-content: center; }
   .brand-track li[aria-hidden="true"] { display: none; }
 }
+
+
+/* ================= Performance ================= */
+/* Skip rendering work for sections that are off-screen */
+main > section:not(#home) { content-visibility: auto; contain-intrinsic-size: auto 720px; }
+.animate-wave, .animate-float, .water-slosh, .bubbles i { will-change: transform; }
+.bubbles { contain: strict; }
+.reveal { will-change: opacity, transform; }
+.reveal.in { will-change: auto; }
+@media (max-width: 767px) { .bubbles i:nth-child(n+5) { display: none; } .animate-wave { animation-duration: 24s; } }

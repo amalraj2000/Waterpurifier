@@ -98,11 +98,14 @@ export function Bubbles({ count = 14, dark = false }) {
 export function ScrollProgress() {
   const ref = useRef(null)
   useEffect(() => {
-    const on = () => {
+    let busy = false
+    const draw = () => {
+      busy = false
       const h = document.documentElement
       const p = h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight)
       if (ref.current) ref.current.style.transform = `scaleX(${p})`
     }
+    const on = () => { if (!busy) { busy = true; requestAnimationFrame(draw) } }
     on()
     window.addEventListener('scroll', on, { passive: true })
     return () => window.removeEventListener('scroll', on)

@@ -19,6 +19,7 @@ export default function Cursor() {
 
     const move = (e) => {
       pos.x = e.clientX; pos.y = e.clientY
+      wake()
       const t = e.target instanceof Element ? e.target : null
       hover = !!t?.closest(INTERACTIVE)
       text = !!t?.closest(TEXT)
@@ -36,19 +37,20 @@ export default function Cursor() {
     const leave = () => { pos.x = pos.y = -100 }
 
     const tick = () => {
-      lag.x += (pos.x - lag.x) * 0.18
-      lag.y += (pos.y - lag.y) * 0.18
+      lag.x += (pos.x - lag.x) * 0.2
+      lag.y += (pos.y - lag.y) * 0.2
       if (dot.current) dot.current.style.transform = `translate3d(${pos.x}px,${pos.y}px,0)`
       if (ring.current) ring.current.style.transform = `translate3d(${lag.x}px,${lag.y}px,0)`
-      raf = requestAnimationFrame(tick)
+      // stop the loop once the ring has caught up (no work while idle / scrolling)
+      raf = Math.abs(pos.x - lag.x) + Math.abs(pos.y - lag.y) > 0.3 ? requestAnimationFrame(tick) : 0
     }
-    raf = requestAnimationFrame(tick)
+    const wake = () => { if (!raf) raf = requestAnimationFrame(tick) }
 
     window.addEventListener('mousemove', move, { passive: true })
     window.addEventListener('mousedown', ripple)
     document.addEventListener('mouseleave', leave)
     return () => {
-      cancelAnimationFrame(raf)
+      if (raf) cancelAnimationFrame(raf)
       root.classList.remove('custom-cursor')
       window.removeEventListener('mousemove', move)
       window.removeEventListener('mousedown', ripple)

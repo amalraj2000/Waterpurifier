@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
-import { Menu, X, Droplets } from 'lucide-react'
+import { Menu, X, Droplets, Phone } from 'lucide-react'
 import { site } from '../config/site'
+import { telLink } from '../lib/whatsapp'
 import { btn } from './styles'
 import ThemeToggle from './ThemeToggle'
 
@@ -37,7 +38,7 @@ export default function Navbar() {
     return () => window.removeEventListener('scroll', on)
   }, [])
   return (
-    <header className={`sticky top-0 z-50 border-b border-navy-900/5 bg-white/90 backdrop-blur transition-all duration-300 ${scrolled ? 'shadow-lg shadow-navy-900/10' : ''}`}>
+    <header className={`sticky top-0 z-50 border-b border-navy-900/5 bg-white/95 transition-shadow duration-300 ${scrolled ? 'shadow-lg shadow-navy-900/10' : ''}`}>
       <nav className={`mx-auto flex max-w-7xl items-center justify-between px-4 transition-all duration-300 sm:px-6 ${scrolled ? 'py-2' : 'py-3.5'}`} aria-label="Primary">
         <Logo />
         <ul className="hidden items-center gap-6 text-sm font-medium text-navy-800 lg:flex">
@@ -45,6 +46,7 @@ export default function Navbar() {
         </ul>
         <div className="flex items-center gap-3">
           <ThemeToggle />
+          <a href={telLink()} className="hidden items-center gap-2 text-sm font-semibold text-navy-900 hover:text-aqua-500 xl:inline-flex"><Phone size={16} aria-hidden="true" />{site.phone}</a>
           <a href="#booking" className={`${btn.base} ${btn.primary} hidden lg:inline-flex`}>Book a Service</a>
           <button className="rounded-lg p-2 text-navy-900 lg:hidden" onClick={() => setOpen(!open)}
             aria-expanded={open} aria-controls="mobile-menu" aria-label={open ? 'Close menu' : 'Open menu'}>

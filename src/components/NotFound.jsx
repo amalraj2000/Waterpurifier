@@ -44,7 +44,7 @@ function Purifier404() {
 export default function NotFound() {
   return (
     <main className="relative grid min-h-screen place-items-center overflow-hidden bg-gradient-to-b from-navy-950 via-navy-900 to-navy-800 px-4 pb-24 pt-12 text-center text-white">
-      <Bubbles count={18} dark />
+      <Bubbles count={8} dark />
       <div className="relative">
         <Purifier404 />
         <p className="mt-2 inline-block rounded-full bg-aqua-500/20 px-4 py-1 text-xs font-bold uppercase tracking-widest text-aqua-300">Error 404 · Page filtered out</p>

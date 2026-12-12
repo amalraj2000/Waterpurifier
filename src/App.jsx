@@ -10,6 +10,8 @@ import Brands from './components/Brands'
 import Offers from './components/Offers'
 import Products from './components/Products'
 import { Services, WhyUs, HowItWorks } from './components/Services'
+import { Signs, TdsGuide } from './components/Guide'
+import MobileBar from './components/MobileBar'
 import BookingForm from './components/BookingForm'
 import { About, Testimonials, FAQ, Contact, Footer } from './components/Info'
 
@@ -34,8 +36,10 @@ export default function App() {
         <Products />
         <Offers />
         <Services onBook={setService} />
+        <Signs onBook={setService} />
         <WhyUs />
         <HowItWorks />
+        <TdsGuide />
         <BookingForm service={service} setService={setService} />
         <About />
         <Testimonials />
@@ -43,8 +47,9 @@ export default function App() {
         <Contact />
       </main>
       <Footer />
+      <MobileBar />
       <a href={whatsappLink('Hello, I would like to enquire about your water purifiers.')} target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp"
-        className="fab btn-lift flex items-center gap-2 rounded-full bg-[#128c4a] px-4 py-3.5 font-semibold text-white shadow-xl"><MessageCircle className="relative" aria-hidden="true" /><span className="relative hidden text-sm sm:inline">Chat on WhatsApp</span></a>
+        className="fab btn-lift hidden items-center lg:flex gap-2 rounded-full bg-[#128c4a] px-4 py-3.5 font-semibold text-white shadow-xl"><MessageCircle className="relative" aria-hidden="true" /><span className="relative hidden text-sm sm:inline">Chat on WhatsApp</span></a>
     </>
   )
 }

@@ -29,7 +29,7 @@ export function Services({ onBook }) {
 export function WhyUs() {
   return (
     <section className="relative overflow-hidden bg-navy-900 py-20 text-white">
-      <Bubbles count={12} dark />
+      <Bubbles count={6} dark />
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6">
         <SectionHeading light eyebrow="Why Choose Us?" title="Water care you can rely on." />
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
