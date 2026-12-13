@@ -2,10 +2,11 @@ import { useCallback, useEffect, useState } from 'react'
 import { Phone, Search, Trash2, ImagePlus, Save } from 'lucide-react'
 import { api } from '../lib/api'
 import { rupees } from '../lib/price'
+import DataTable from './DataTable'
 import { ORDER_LABEL, ORDER_TONE, payLabel, fmtDate } from '../lib/orders'
 
 const input = 'w-full min-h-[48px] rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-base text-slate-900 placeholder:text-slate-400 focus:border-sky-500'
-const btnBase = 'inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition disabled:opacity-60'
+const btnBase = 'inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl px-3 py-1.5 text-[13px] font-semibold sm:min-h-[44px] sm:gap-2 sm:px-4 sm:py-2 sm:text-sm transition disabled:opacity-60'
 const btnP = `${btnBase} bg-sky-600 text-white hover:bg-sky-700`
 const btnS = `${btnBase} border border-slate-300 bg-white text-slate-800 hover:bg-slate-50`
 const STATUSES = ['placed', 'confirmed', 'shipped', 'delivered', 'cancelled']
@@ -26,6 +27,12 @@ export function Orders({ notify }) {
     setRows((r) => r.map((x) => (x.id === o.id ? { ...x, ...patch } : x)))
     try { await api(`/api/admin/orders/${o.id}`, { method: 'PUT', body: patch }); notify(ok) } catch (e) { notify(e.message, true); load() }
   }
+  const statusSel = (o, pre, cls = '') => (
+    <select aria-label={`Status of order ${o.id}`} id={`${pre}-${o.id}`} className={`${input} ${cls}`} value={o.status} onChange={(e) => update(o, { status: e.target.value }, `Order #${o.id}: ${ORDER_LABEL[e.target.value]}`)}>{STATUSES.map((s) => <option key={s} value={s}>{ORDER_LABEL[s]}</option>)}</select>
+  )
+  const payBtn = (o) => (o.paymentStatus === 'paid'
+    ? <button className={btnS} onClick={() => update(o, { paymentStatus: 'pending' }, 'Marked as not paid')}>Mark unpaid</button>
+    : <button className={btnP} onClick={() => update(o, { paymentStatus: 'paid' }, 'Marked as paid')}>Mark as paid</button>)
   const list = (rows || []).filter((o) => (flt === 'all' || o.status === flt) && `${o.id} ${o.productName} ${o.name} ${o.phone} ${o.customerPhone}`.toLowerCase().includes(q.trim().toLowerCase()))
   const chip = (k, l) => <button key={k} onClick={() => setFlt(k)} aria-pressed={flt === k} className={`min-h-[40px] shrink-0 rounded-full px-4 text-sm font-semibold ${flt === k ? 'bg-sky-600 text-white' : 'bg-white text-slate-700 ring-1 ring-slate-300'}`}>{l}{rows && k !== 'all' ? ` (${rows.filter((o) => o.status === k).length})` : ''}</button>
   return (
@@ -34,7 +41,7 @@ export function Orders({ notify }) {
       <Search_ q={q} setQ={setQ} label="Search order no, product, customer or phone" />
       <div className="no-scrollbar mb-4 flex gap-2 overflow-x-auto pb-1">{chip('all', 'All')}{STATUSES.map((s) => chip(s, ORDER_LABEL[s]))}</div>
       {!rows && <p className="py-10 text-center text-slate-500">Loading…</p>}
-      <ul className="grid gap-3">
+      <ul className="grid gap-3 md:hidden">
         {list.map((o) => (
           <li key={o.id} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -54,15 +61,26 @@ export function Orders({ notify }) {
             </div>
             <div className="mt-4 flex flex-wrap items-end gap-3 border-t border-slate-100 pt-3">
               <div className="min-w-[10rem] flex-1"><label htmlFor={`st-${o.id}`} className="mb-1 block text-xs font-semibold text-slate-600">Order status</label>
-                <select id={`st-${o.id}`} className={input} value={o.status} onChange={(e) => update(o, { status: e.target.value }, `Order #${o.id}: ${ORDER_LABEL[e.target.value]}`)}>{STATUSES.map((s) => <option key={s} value={s}>{ORDER_LABEL[s]}</option>)}</select></div>
-              {o.paymentStatus === 'paid'
-                ? <button className={btnS} onClick={() => update(o, { paymentStatus: 'pending' }, 'Marked as not paid')}>Mark unpaid</button>
-                : <button className={btnP} onClick={() => update(o, { paymentStatus: 'paid' }, 'Marked as paid')}>Mark as paid</button>}
+                {statusSel(o, 'st')}</div>
+              {payBtn(o)}
             </div>
           </li>
         ))}
         {rows && !list.length && <li className="rounded-2xl bg-white p-8 text-center text-slate-500">No orders found.</li>}
       </ul>
+      {rows && <DataTable rows={list} rowKey={(o) => o.id} empty="No orders found." cols={[
+        { h: 'Order', cell: (o) => <div className="whitespace-nowrap"><p className="font-bold text-slate-900">#{o.id}</p><p className="text-xs text-slate-500">{fmtDate(o.createdAt)}</p></div> },
+        { h: 'Product', cell: (o) => (
+          <div className="flex items-center gap-3">
+            <div className="grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-lg bg-white ring-1 ring-slate-200">{o.image && <img src={o.image} alt="" className="h-full w-full object-contain" />}</div>
+            <div className="min-w-0"><p className="line-clamp-2 max-w-[14rem] font-semibold leading-snug text-slate-900">{o.productName}</p><p className="text-xs text-slate-500">{o.qty} × {rupees(o.unitPrice)}</p></div>
+          </div>) },
+        { h: 'Customer', cell: (o) => <div><p className="font-semibold text-slate-900">{o.name}</p><a href={`tel:+91${o.phone}`} className="font-semibold text-sky-700">{o.phone}</a><p className="line-clamp-2 max-w-[14rem] text-xs text-slate-500">{o.address} – {o.pincode}</p></div> },
+        { h: 'Payment', cell: (o) => <div className="max-w-[12rem]"><p>{payLabel(o)}</p>{o.paymentRef && <p className="break-all text-xs text-slate-500">UTR: {o.paymentRef}</p>}</div> },
+        { h: 'Total', cell: (o) => <span className="whitespace-nowrap font-bold text-slate-900">{rupees(o.total)}</span> },
+        { h: 'Status', cell: (o) => statusSel(o, 'tst', 'min-h-[40px] w-44 px-3 py-1.5') },
+        { h: 'Actions', cls: 'text-right', cell: (o) => <div className="flex justify-end">{payBtn(o)}</div> },
+      ]} />}
     </section>
   )
 }
@@ -76,11 +94,11 @@ export function Customers({ notify }) {
       <div className="mb-4"><h2 className="text-xl font-bold text-slate-900">Customers</h2>{rows && <p className="text-sm text-slate-500">{rows.length} registered</p>}</div>
       <Search_ q={q} setQ={setQ} label="Search by name or phone" />
       {!rows && <p className="py-10 text-center text-slate-500">Loading…</p>}
-      <ul className="grid gap-3 lg:grid-cols-2">
+      <ul className="grid gap-3 md:hidden">
         {list.map((c) => (
           <li key={c.id} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
             <div className="flex items-start justify-between gap-3">
-              <div className="min-w-0"><p className="truncate font-bold text-slate-900">{c.name}</p>
+              <div className="min-w-0"><p className="truncate font-bold text-slate-900">{c.name || "No name yet"}</p>
                 <a href={`tel:+91${c.phone}`} className="inline-flex items-center gap-1.5 text-sm font-semibold text-sky-700"><Phone size={14} aria-hidden="true" /> +91 {c.phone}</a></div>
               <div className="shrink-0 text-right"><p className="text-sm font-semibold text-slate-900">{c.orders} order{c.orders === 1 ? '' : 's'}</p><p className="text-xs text-slate-500">{rupees(c.spent)}</p></div>
             </div>
@@ -88,8 +106,16 @@ export function Customers({ notify }) {
             <p className="mt-2 text-xs text-slate-400">Joined {fmtDate(c.createdAt)}</p>
           </li>
         ))}
-        {rows && !list.length && <li className="rounded-2xl bg-white p-8 text-center text-slate-500 lg:col-span-2">No customers yet.</li>}
+        {rows && !list.length && <li className="rounded-2xl bg-white p-8 text-center text-slate-500">No customers yet.</li>}
       </ul>
+      {rows && <DataTable rows={list} rowKey={(c) => c.id} empty="No customers yet." cols={[
+        { h: 'Customer', cell: (c) => <span className="font-semibold text-slate-900">{c.name || '—'}</span> },
+        { h: 'Mobile', cell: (c) => <a href={`tel:+91${c.phone}`} className="whitespace-nowrap font-semibold text-sky-700">+91 {c.phone}</a> },
+        { h: 'Address', cell: (c) => <span className="line-clamp-2 max-w-xs">{c.address || '—'}</span> },
+        { h: 'Orders', cell: (c) => c.orders },
+        { h: 'Total spent', cell: (c) => <span className="whitespace-nowrap">{rupees(c.spent)}</span> },
+        { h: 'Joined', cell: (c) => <span className="whitespace-nowrap text-slate-500">{fmtDate(c.createdAt)}</span> },
+      ]} />}
     </section>
   )
 }

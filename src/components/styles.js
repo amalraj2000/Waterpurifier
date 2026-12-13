@@ -1,5 +1,5 @@
 export const btn = {
-  base: 'inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-semibold btn-lift focus-visible:outline-offset-4',
+  base: 'inline-flex items-center justify-center gap-2 rounded-full px-4 py-2.5 text-[13px] font-semibold sm:px-5 sm:py-3 sm:text-sm btn-lift focus-visible:outline-offset-4',
   primary: 'btn-shine bg-aqua-500 text-white hover:bg-aqua-400 shadow-lg shadow-aqua-500/25',
   dark: 'bg-navy-900 text-white hover:bg-navy-700',
   outline: 'border-2 border-navy-900/15 text-navy-900 hover:border-aqua-500 hover:text-aqua-500',

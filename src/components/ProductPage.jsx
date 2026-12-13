@@ -49,9 +49,9 @@ export default function ProductPage({ id }) {
           </div>
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
             {buyable
-              ? <a href={`/checkout/${product.id}`} className={`${btn.base} ${btn.primary} min-h-[52px] text-base`}><ShoppingCart size={20} aria-hidden="true" /> Buy Now</a>
-              : <span className={`${btn.base} min-h-[52px] cursor-not-allowed bg-navy-900/10 text-navy-700`}>{out ? 'Out of stock' : 'Price on request'}</span>}
-            <a href={whatsappLink(productMessage(product.name))} target="_blank" rel="noopener noreferrer" className={`${btn.base} ${btn.whatsapp} min-h-[52px] text-base`}><MessageCircle size={20} aria-hidden="true" /> Enquire on WhatsApp</a>
+              ? <a href={`/checkout/${product.id}`} className={`${btn.base} ${btn.primary} min-h-[46px] text-sm sm:min-h-[52px] sm:text-base`}><ShoppingCart size={20} aria-hidden="true" /> Buy Now</a>
+              : <span className={`${btn.base} min-h-[46px] cursor-not-allowed sm:min-h-[52px] bg-navy-900/10 text-navy-700`}>{out ? 'Out of stock' : 'Price on request'}</span>}
+            <a href={whatsappLink(productMessage(product.name))} target="_blank" rel="noopener noreferrer" className={`${btn.base} ${btn.whatsapp} min-h-[46px] text-sm sm:min-h-[52px] sm:text-base`}><MessageCircle size={20} aria-hidden="true" /> Enquire on WhatsApp</a>
           </div>
           <ul className="mt-4 grid gap-2 text-sm text-navy-800 sm:grid-cols-3">
             {[[Banknote, 'Cash on delivery or UPI'], [Truck, 'Door delivery'], [ShieldCheck, 'Sales & service support']].map(([I, t]) => { const Ic = I; return <li key={t} className="flex items-center gap-2 rounded-xl bg-white p-3 shadow-sm"><Ic size={18} className="shrink-0 text-aqua-500" aria-hidden="true" />{t}</li> })}

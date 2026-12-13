@@ -52,7 +52,7 @@ export default function Navbar() {
           <ThemeToggle />
           <a href={telLink()} className="hidden items-center gap-2 text-sm font-semibold text-navy-900 hover:text-aqua-500 xl:inline-flex"><Phone size={16} aria-hidden="true" />{site.phone}</a>
           <CustomerMenu />
-          <a href={`${pre()}#booking`} className={`${btn.base} ${btn.primary} hidden lg:inline-flex`}>Book a Service</a>
+          <a href={`${pre()}#booking`} className={`${btn.base} ${btn.primary} hidden whitespace-nowrap lg:inline-flex`}>Book a Service</a>
           <button className="rounded-lg p-2 text-navy-900 lg:hidden" onClick={() => setOpen(!open)}
             aria-expanded={open} aria-controls="mobile-menu" aria-label={open ? 'Close menu' : 'Open menu'}>
             {open ? <X /> : <Menu />}

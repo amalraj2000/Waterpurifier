@@ -5,6 +5,7 @@ import { site, testimonials, faqs, services } from '../config/site'
 import { Bubbles, SectionHeading, Reveal, Droplet, PurifierIllustration, Facebook, Instagram } from './ui'
 import { btn } from './styles'
 import { Logo } from './Navbar'
+import AdminLoginModal from './AdminLoginModal'
 import { whatsappLink, telLink } from '../lib/whatsapp'
 
 export function About() {
@@ -115,6 +116,7 @@ export function Contact() {
 }
 
 export function Footer() {
+  const [adminLogin, setAdminLogin] = useState(false)
   const social = [[Instagram, 'Instagram', site.social.instagram], [Facebook, 'Facebook', site.social.facebook]]
   const col = 'mb-3 font-bold text-white'
   const a = 'text-aqua-100/80 hover:text-aqua-300'
@@ -141,7 +143,8 @@ export function Footer() {
         <p>© {new Date().getFullYear()} {site.name}. All rights reserved.
           {site.privacyUrl && <> · <a className="hover:text-aqua-300" href={site.privacyUrl}>Privacy Policy</a></>}
           {site.termsUrl && <> · <a className="hover:text-aqua-300" href={site.termsUrl}>Terms</a></>}</p>
-        <a href="/admin" className="mt-3 inline-flex items-center gap-2 rounded-full border border-aqua-300/40 px-4 py-1.5 text-xs font-semibold text-aqua-100 transition hover:bg-aqua-500 hover:text-white"><Lock size={14} aria-hidden="true" /> Admin Login</a>
+        <button type="button" onClick={() => setAdminLogin(true)} className="mt-3 inline-flex items-center gap-2 rounded-full border border-aqua-300/40 px-4 py-1.5 text-xs font-semibold text-aqua-100 transition hover:bg-aqua-500 hover:text-white"><Lock size={14} aria-hidden="true" /> Admin Login</button>
+        {adminLogin && <AdminLoginModal onClose={() => setAdminLogin(false)} onDone={() => window.location.assign('/admin')} />}
       </div>
     </footer>
   )

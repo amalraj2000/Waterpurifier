@@ -146,7 +146,7 @@ export default function Checkout({ id }) {
                   {method === 'upi' && upiOn && <UpiBox pay={pay} total={total} ref_={ref_} setRef={setRef} />}
                 </section>
                 {err && <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm font-medium text-red-800">{err}</p>}
-                <button disabled={busy} className={`${btn.base} ${btn.primary} min-h-[52px] w-full text-base disabled:opacity-60`}>{busy ? 'Placing order…' : `Place order · ${rupees(total)}`}</button>
+                <button disabled={busy} className={`${btn.base} ${btn.primary} min-h-[46px] w-full text-sm sm:min-h-[52px] sm:text-base disabled:opacity-60`}>{busy ? 'Placing order…' : `Place order · ${rupees(total)}`}</button>
               </form>
             )}
         </div>

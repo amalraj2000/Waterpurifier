@@ -3,11 +3,13 @@ import { api } from '../lib/api'
 import { site } from '../config/site'
 import { priceInfo } from '../lib/price'
 import { Orders, Customers, Payment } from './AdminShop'
+import DataTable from './DataTable'
+import AdminLoginModal from './AdminLoginModal'
 import { Droplets, LogOut, Plus, Pencil, Trash2, Star, X, ImagePlus, Eye, Search, Check, AlertCircle, LayoutDashboard, Package, Tags, UserCircle, KeyRound, Menu, ChevronDown, ExternalLink, ShoppingBag, Users, Wallet } from 'lucide-react'
 
 // ---------- shared styles ----------
 const input = 'w-full min-h-[48px] rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-base text-slate-900 placeholder:text-slate-400 focus:border-sky-500'
-const btnBase = 'inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition disabled:opacity-60'
+const btnBase = 'inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl px-3 py-1.5 text-[13px] font-semibold sm:min-h-[44px] sm:gap-2 sm:px-4 sm:py-2 sm:text-sm transition disabled:opacity-60'
 const btnP = `${btnBase} bg-sky-600 text-white hover:bg-sky-700`
 const btnS = `${btnBase} border border-slate-300 bg-white text-slate-800 hover:bg-slate-50`
 const btnD = `${btnBase} border border-red-200 bg-white text-red-700 hover:bg-red-50`
@@ -93,29 +95,6 @@ function Toast({ t }) {
     <div role="status" className={`fixed inset-x-4 bottom-4 z-[70] mx-auto flex max-w-sm items-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold text-white shadow-xl ${t.error ? 'bg-red-600' : 'bg-slate-900'}`}>
       {t.error ? <AlertCircle size={18} /> : <Check size={18} className="text-green-400" />}{t.text}
     </div>
-  )
-}
-
-// ---------- login ----------
-function Login({ onDone }) {
-  const [u, setU] = useState(''), [p, setP] = useState(''), [err, setErr] = useState(''), [busy, setBusy] = useState(false)
-  async function submit(e) {
-    e.preventDefault(); setBusy(true); setErr('')
-    try { await api('/api/auth/login', { method: 'POST', body: { username: u, password: p } }); onDone() }
-    catch (x) { setErr(x.message) } finally { setBusy(false) }
-  }
-  return (
-    <main className="grid min-h-screen place-items-center bg-slate-100 p-4">
-      <form onSubmit={submit} className="w-full max-w-sm space-y-4 rounded-2xl bg-white p-6 shadow-xl sm:p-8">
-        <div className="flex items-center gap-3"><span className="grid h-12 w-12 place-items-center rounded-full bg-sky-600 text-white"><Droplets size={22} /></span>
-          <div><h1 className="text-xl font-bold text-slate-900">Admin login</h1><p className="text-sm text-slate-500">{site.name}</p></div></div>
-        <Field id="u" label="Username or email"><input id="u" className={input} autoComplete="username" autoCapitalize="none" value={u} onChange={(e) => setU(e.target.value)} required /></Field>
-        <Field id="p" label="Password"><input id="p" type="password" className={input} autoComplete="current-password" value={p} onChange={(e) => setP(e.target.value)} required /></Field>
-        {err && <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-800">{err}</p>}
-        <button className={`${btnP} w-full`} disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
-        <a href="/" className="block text-center text-sm text-slate-500 hover:text-sky-600">← Back to website</a>
-      </form>
-    </main>
   )
 }
 
@@ -322,10 +301,28 @@ function Products({ categories, notify }) {
         <div className="flex flex-wrap gap-2">{chip('all', 'All')}{chip('active', 'Active')}{chip('inactive', 'Inactive')}</div>
       </div>
       {!rows ? <p className="text-slate-500">Loading…</p> : (
-        <ul className="grid gap-3 lg:grid-cols-2">
-          {list.map((p) => <ProductRow key={p.id} p={p} onEdit={setEdit} onDelete={setDel} onToggle={toggle} />)}
-          {!list.length && <li className="rounded-2xl bg-white p-8 text-center text-slate-500 lg:col-span-2">{rows.length ? 'No products match.' : 'No products yet. Press “Add new product”.'}</li>}
-        </ul>
+        <>
+          <ul className="grid gap-3 md:hidden">
+            {list.map((p) => <ProductRow key={p.id} p={p} onEdit={setEdit} onDelete={setDel} onToggle={toggle} />)}
+            {!list.length && <li className="rounded-2xl bg-white p-8 text-center text-slate-500">{rows.length ? 'No products match.' : 'No products yet. Press “Add new product”.'}</li>}
+          </ul>
+          <DataTable rows={list} rowKey={(p) => p.id} rowCls={(p) => (isActive(p.status) ? '' : 'opacity-70')} empty={rows.length ? 'No products match.' : 'No products yet. Press “Add new product”.'} cols={[
+            { h: 'Product', cell: (p) => (
+              <div className="flex items-center gap-3">
+                <div className="grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-lg border border-slate-200 bg-white">{p.image ? <img src={p.image} alt="" className="h-full w-full object-contain" loading="lazy" /> : <Droplets size={18} className="text-slate-300" />}</div>
+                <p className="line-clamp-2 max-w-sm font-semibold leading-snug text-slate-900">{p.name}</p>
+              </div>) },
+            { h: 'Category', cell: (p) => p.category || '—' },
+            { h: 'Price', cell: (p) => <span className="whitespace-nowrap">{listPrice(p)}</span> },
+            { h: 'Status', cell: (p) => <span className={`font-semibold ${!isActive(p.status) ? 'text-slate-500' : p.status === 'out_of_stock' ? 'text-amber-700' : 'text-green-700'}`}>{statusText(p.status)}</span> },
+            { h: 'Active', cell: (p) => <Switch checked={isActive(p.status)} onChange={(v) => toggle(p, v)} label={`${p.name} active`} /> },
+            { h: 'Actions', cls: 'text-right', cell: (p) => (
+              <div className="flex justify-end gap-2">
+                <button className={btnS} onClick={() => setEdit(p)} aria-label={`Edit ${p.name}`}><Pencil size={16} /> Edit</button>
+                <button className={btnD} onClick={() => setDel(p)} aria-label={`Delete ${p.name}`}><Trash2 size={16} /></button>
+              </div>) },
+          ]} />
+        </>
       )}
       {edit && <ProductForm product={edit === 'new' ? null : edit} categories={categories} notify={notify} onClose={() => setEdit(null)} onSaved={(m) => { setEdit(null); notify(m); load() }} />}
       {del && <Confirm title="Delete this product?" text={`“${del.name}” and all its photos will be permanently deleted. If you only want to hide it, make it Inactive instead.`} label="Delete product" onYes={remove} onNo={() => setDel(null)} />}
@@ -352,6 +349,16 @@ function CategoryRow({ c, run, onDelete }) {
     </li>
   )
 }
+function CatNameCell({ c, run }) {
+  const [name, setName] = useState(c.name)
+  return <input aria-label={`Name of ${c.name}`} className={`${input} min-h-[40px] max-w-xs py-1.5`} value={name} onChange={(e) => setName(e.target.value)}
+    onBlur={() => name.trim() && name !== c.name && run(() => api(`/api/admin/categories/${c.id}`, { method: 'PUT', body: { name, status: c.status, sortOrder: c.sortOrder } }), 'Category saved')} />
+}
+function CatOrderCell({ c, run }) {
+  const [order, setOrder] = useState(c.sortOrder)
+  return <input type="number" inputMode="numeric" aria-label={`Order of ${c.name}`} className={`${input} min-h-[40px] w-24 py-1.5`} value={order} onChange={(e) => setOrder(e.target.value)}
+    onBlur={() => Number(order) !== c.sortOrder && run(() => api(`/api/admin/categories/${c.id}`, { method: 'PUT', body: { name: c.name, status: c.status, sortOrder: Number(order) || 0 } }), 'Category saved')} />
+}
 function Categories({ rows, reload, notify }) {
   const [name, setName] = useState(''), [del, setDel] = useState(null)
   const run = async (fn, ok) => { try { await fn(); if (ok) notify(ok); reload() } catch (e) { notify(e.message, true); reload() } }
@@ -362,12 +369,19 @@ function Categories({ rows, reload, notify }) {
       <form className="mb-5 flex flex-col gap-3 sm:flex-row" onSubmit={(e) => { e.preventDefault(); run(async () => { await api('/api/admin/categories', { method: 'POST', body: { name } }); setName('') }, 'Category added') }}>
         <label className="sr-only" htmlFor="cnew">New category name</label>
         <input id="cnew" className={input} placeholder="New category name" value={name} onChange={(e) => setName(e.target.value)} required maxLength={60} />
-        <button className={btnP}><Plus size={18} /> Add category</button>
+        <button className={`${btnP} whitespace-nowrap`}><Plus size={18} /> Add category</button>
       </form>
-      <ul className="grid gap-3 lg:grid-cols-2">
+      <ul className="grid gap-3 md:hidden">
         {rows.map((c) => <CategoryRow key={`${c.id}-${c.name}-${c.status}-${c.sortOrder}`} c={c} run={run} onDelete={setDel} />)}
-        {!rows.length && <li className="rounded-2xl bg-white p-8 text-center text-slate-500 lg:col-span-2">No categories yet.</li>}
+        {!rows.length && <li className="rounded-2xl bg-white p-8 text-center text-slate-500">No categories yet.</li>}
       </ul>
+      <DataTable rows={rows} rowKey={(c) => `${c.id}-${c.name}-${c.status}-${c.sortOrder}`} empty="No categories yet." cols={[
+        { h: 'Category', cell: (c) => <CatNameCell c={c} run={run} /> },
+        { h: 'Products', cell: (c) => c.products },
+        { h: 'Status', cell: (c) => { const on = c.status === 'active'; return <div className="flex items-center gap-2"><Switch checked={on} onChange={(v) => run(() => api(`/api/admin/categories/${c.id}`, { method: 'PUT', body: { name: c.name, status: v ? 'active' : 'hidden', sortOrder: c.sortOrder } }), 'Category saved')} label={`${c.name} active`} /><span className="font-semibold">{on ? 'Active' : 'Hidden'}</span></div> } },
+        { h: 'Order', cell: (c) => <CatOrderCell c={c} run={run} /> },
+        { h: 'Actions', cls: 'text-right', cell: (c) => <div className="flex justify-end"><button className={btnD} onClick={() => setDel(c)} aria-label={`Delete ${c.name}`}><Trash2 size={16} /> Delete</button></div> },
+      ]} />
       {del && <Confirm title="Delete this category?" text={del.products ? `“${del.name}” still has ${del.products} product(s). Move or delete them first.` : `“${del.name}” will be deleted.`} label="Delete category"
         onYes={() => { const c = del; setDel(null); run(() => api(`/api/admin/categories/${c.id}`, { method: 'DELETE' }), 'Category deleted') }} onNo={() => setDel(null)} />}
     </section>
@@ -520,8 +534,8 @@ export default function Admin() {
   }, [drawer])
 
   if (user === undefined) return <p className="p-8 text-center text-slate-500">Loading…</p>
-  if (!user) return <Login onDone={check} />
-  const logout = async () => { await api('/api/auth/logout', { method: 'POST' }); setUser(null) }
+  if (!user) return <main className="min-h-screen bg-slate-100"><AdminLoginModal onDone={check} onClose={() => window.location.assign('/')} /></main>
+  const logout = async () => { await api('/api/auth/logout', { method: 'POST' }).catch(() => {}); window.location.assign('/') }
 
   return (
     <div className="min-h-screen bg-slate-100 text-slate-900">
@@ -557,7 +571,7 @@ export default function Admin() {
           </div>
           <ProfileMenu user={user} go={go} onLogout={logout} />
         </header>
-        <main className="mx-auto max-w-5xl p-4 pb-24 lg:p-6">
+        <main className="mx-auto max-w-6xl p-4 pb-24 lg:p-6">
           {tab === 'dashboard' && <Dashboard go={go} />}
           {tab === 'products' && <Products categories={cats} notify={notify} />}
           {tab === 'categories' && <Categories rows={cats} reload={loadCats} notify={notify} />}
