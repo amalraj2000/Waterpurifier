@@ -1,5 +1,4 @@
 import { useEffect } from 'react'
-import Cursor from './Cursor'
 import Navbar from './Navbar'
 import { Footer } from './Info'
 
@@ -8,7 +7,6 @@ export default function PageShell({ title, children }) {
   useEffect(() => { document.title = `${title} | Techno Water Solution`; window.scrollTo(0, 0) }, [title])
   return (
     <>
-      <Cursor />
       <Navbar />
       <main className="min-h-[70vh] bg-aqua-50"><div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-10">{children}</div></main>
       <Footer />

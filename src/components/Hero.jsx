@@ -1,7 +1,8 @@
 /* eslint-disable no-unused-vars -- JSX usage of destructured icon components */
 import { MessageCircle, ShieldCheck, Wrench, Headset } from 'lucide-react'
 import { site } from '../config/site'
-import { Bubbles, Droplet, PurifierIllustration, Wave } from './ui'
+import { Bubbles, Droplet, Wave } from './ui'
+import AnimatedPurifier from './AnimatedPurifier'
 import { btn } from './styles'
 import { whatsappLink } from '../lib/whatsapp'
 
@@ -39,7 +40,7 @@ export default function Hero() {
         <div style={{ '--d': '300ms' }} className="anim-right relative mx-auto w-full max-w-md">
           <div className="spin-slow absolute -inset-6 rounded-full border-2 border-dashed border-aqua-300/60" aria-hidden="true" />
           <div className="absolute inset-6 rounded-[3rem] bg-gradient-to-br from-aqua-300/50 to-aqua-500/30 blur-2xl" aria-hidden="true" />
-          <PurifierIllustration className="animate-float relative w-full drop-shadow-2xl" />
+          <AnimatedPurifier className="relative w-full drop-shadow-2xl" />
         </div>
       </div>
       <Wave fill="#bfeefb" className="absolute inset-x-0 bottom-2 opacity-60" />

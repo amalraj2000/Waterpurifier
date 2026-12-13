@@ -34,41 +34,6 @@ body { font-family: var(--font-sans); color: #0b2a57; background: #fff; -webkit-
   .animate-float, .animate-drip, .animate-wave { animation: none; }
 }
 
-/* ---- Custom water cursor (mouse / trackpad only) ---- */
-.cursor-dot { display: none !important; }
-.cursor-dot, .cursor-ring { position: fixed; left: 0; top: 0; z-index: 9999; pointer-events: none; display: none; will-change: transform; }
-html.custom-cursor .cursor-dot, html.custom-cursor .cursor-ring { display: block; }
-/* Droplet cursor: pure CSS so it always applies (not just when JS runs) */
-@media (pointer: fine) {
-  html, body { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='40' viewBox='0 0 32 40'%3E%3Cpath d='M16 2C16 2 4 17 4 25a12 12 0 0024 0C28 17 16 2 16 2z' fill='%2322c3ee' stroke='%230b2a57' stroke-width='2'/%3E%3Cpath d='M10 26a6 6 0 006 6' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round' opacity='.8'/%3E%3C/svg%3E") 16 38, auto; }
-  a, button, select, summary, label, [role="button"], .cursor-pointer { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='40' viewBox='0 0 32 40'%3E%3Cpath d='M16 2C16 2 4 17 4 25a12 12 0 0024 0C28 17 16 2 16 2z' fill='%230b2a57' stroke='%2322c3ee' stroke-width='2'/%3E%3Cpath d='M10 26a6 6 0 006 6' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round' opacity='.8'/%3E%3C/svg%3E") 16 38, pointer !important; }
-  input:not([type="date"]), textarea { cursor: text; }
-}
-
-.cursor-dot span {
-  display: block; width: 14px; height: 18px; margin: -9px 0 0 -7px;
-  background: linear-gradient(160deg, #67dcf7, #0aa5d6);
-  border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%;
-  box-shadow: 0 0 10px rgba(34, 195, 238, .55);
-  transition: transform .2s ease, opacity .2s ease;
-}
-.cursor-dot.is-text span { opacity: 0; }
-.cursor-ring span {
-  display: block; width: 38px; height: 38px; margin: -19px 0 0 -19px; border-radius: 50%;
-  border: 2px solid rgba(10, 165, 214, .55); background: rgba(103, 220, 247, .08);
-  transition: transform .25s ease, background .25s ease, border-color .25s ease, opacity .25s ease;
-}
-.cursor-ring.is-hover span { transform: scale(1.6); background: rgba(34, 195, 238, .18); border-color: #0aa5d6; }
-.cursor-ring.is-text span { opacity: 0; }
-
-.cursor-ripple {
-  position: fixed; z-index: 9998; pointer-events: none; width: 12px; height: 12px; margin: -6px 0 0 -6px;
-  border-radius: 50%; border: 2px solid #22c3ee; animation: ripple .7s ease-out forwards;
-}
-@keyframes ripple { to { transform: scale(7); opacity: 0; } }
-
-@media (prefers-reduced-motion: reduce) { .cursor-ripple { display: none; } }
-
 /* ================= More motion ================= */
 @keyframes rise { 0% { transform: translateY(0) translateX(0) scale(.6); opacity: 0 } 15% { opacity: .8 } 100% { transform: translateY(-110vh) translateX(var(--sway, 20px)) scale(1.1); opacity: 0 } }
 @keyframes fadeUp { from { opacity: 0; transform: translateY(28px) } to { opacity: 1; transform: none } }
@@ -224,10 +189,6 @@ body { transition: background-color .4s ease, color .4s ease; }
 .reveal.in { will-change: auto; }
 @media (max-width: 767px) { .bubbles i:nth-child(n+5) { display: none; } .animate-wave { animation-duration: 24s; } }
 
-/* Admin dashboard uses the normal system cursor */
-html.admin-area, html.admin-area body { cursor: auto !important; }
-html.admin-area :is(a, button, select, summary, label, [role="button"], [role="switch"], input[type="checkbox"], input[type="file"]) { cursor: pointer !important; }
-html.admin-area :is(input:not([type="checkbox"]):not([type="file"]), textarea) { cursor: text !important; }
 
 /* ---- product pop-up ---- */
 @keyframes modalFade { from { opacity: 0 } to { opacity: 1 } }
@@ -244,3 +205,28 @@ html.admin-area :is(input:not([type="checkbox"]):not([type="file"]), textarea) {
 .dark .text-\[\#128c4a\] { color: #4ade80; }
 .no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* ---- Animated purifier (home page) ---- */
+@keyframes apWave { to { transform: translateX(-52px) } }
+@keyframes apBubble { 0% { transform: translateY(0) scale(.6); opacity: 0 } 20% { opacity: .9 } 100% { transform: translateY(-62px) scale(1); opacity: 0 } }
+@keyframes apLamp { 0%, 100% { opacity: 0 } 8%, 22% { opacity: .5 } 40% { opacity: 0 } }
+@keyframes apDrop { 0% { transform: translateY(0) scale(.6); opacity: 0 } 15% { opacity: 1; transform: translateY(2px) scale(1) } 85% { opacity: 1 } 100% { transform: translateY(58px); opacity: 0 } }
+@keyframes apFill { 0% { transform: scaleY(0); opacity: 1 } 78% { transform: scaleY(.9); opacity: 1 } 92% { transform: scaleY(.9); opacity: 1 } 100% { transform: scaleY(.9); opacity: 0 } }
+@keyframes apTdsA { 0%, 36% { opacity: 1 } 46%, 94% { opacity: 0 } 100% { opacity: 1 } }
+@keyframes apTdsB { 0%, 36% { opacity: 0 } 46%, 94% { opacity: 1 } 100% { opacity: 0 } }
+@keyframes apStar { 0%, 100% { transform: scale(0) rotate(0); opacity: 0 } 50% { transform: scale(1) rotate(45deg); opacity: 1 } }
+@keyframes apRing { 0% { transform: scale(.7); opacity: .45 } 100% { transform: scale(1.12); opacity: 0 } }
+@keyframes apUv { 0%, 100% { opacity: .25 } 50% { opacity: .75 } }
+.ap-wave { animation: apWave 2.6s linear infinite; }
+.ap-wave2 { animation-duration: 3.8s; animation-direction: reverse; }
+.ap-bubble { animation: apBubble 3.2s ease-in infinite; animation-delay: var(--d, 0s); }
+.ap-lamp { animation: apLamp 3.6s ease-in-out infinite; animation-delay: var(--d, 0s); opacity: 0; }
+.ap-drop, .ap-star, .ap-ring, .ap-fill { transform-box: fill-box; transform-origin: center; }
+.ap-drop { animation: apDrop 1.2s ease-in infinite; }
+.ap-fill { transform-origin: bottom; animation: apFill 9s ease-in-out infinite; }
+.ap-tds-a { animation: apTdsA 8s ease-in-out infinite; }
+.ap-tds-b { animation: apTdsB 8s ease-in-out infinite; }
+.ap-star { animation: apStar 2.8s ease-in-out infinite; }
+.ap-ring { animation: apRing 4s ease-out infinite; }
+.ap-uv { animation: apUv 1.8s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .ap * { animation: none !important; } .ap-fill { transform: scaleY(.9); } .ap-tds-b { opacity: 1; } .ap-tds-a, .ap-bubble, .ap-drop, .ap-ring { opacity: 0; } }

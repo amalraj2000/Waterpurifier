@@ -3,7 +3,6 @@ import { ScrollProgress } from './components/ui'
 import { MessageCircle } from 'lucide-react'
 import { whatsappLink } from './lib/whatsapp'
 import NotFound from './components/NotFound'
-import Cursor from './components/Cursor'
 import Navbar from './components/Navbar'
 import Hero from './components/Hero'
 import Brands from './components/Brands'
@@ -34,10 +33,9 @@ export default function App() {
   if ((m = /^\/product\/([\w-]+)$/.exec(r))) return <ProductPage id={m[1]} />
   if ((m = /^\/checkout\/([\w-]+)$/.exec(r))) return <Checkout id={m[1]} />
   if (r === '/orders' || r === '/profile') return <Account view={r.slice(1)} />
-  if (r !== 'home') return <><Cursor /><NotFound /></>
+  if (r !== 'home') return <NotFound />
   return (
     <>
-      <Cursor />
       <ScrollProgress />
       <a href="#products" className="sr-only focus:not-sr-only focus:absolute focus:z-[70] focus:bg-white focus:p-3">Skip to products</a>
       <Navbar />
