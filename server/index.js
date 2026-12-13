@@ -4,6 +4,7 @@ import jwt from 'jsonwebtoken'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { db, init } from './db.js'
+import { initShop, registerShop } from './shop.js'
 
 const SECRET = process.env.SESSION_SECRET
 const SESSION_HOURS = Number(process.env.SESSION_HOURS) > 0 ? Number(process.env.SESSION_HOURS) : 12 // admin login lasts this long
@@ -37,7 +38,7 @@ app.use((req, res, next) => {
 })
 
 function requireAuth(req, res, next) {
-  try { req.admin = jwt.verify(readCookie(req, COOKIE) || '', SECRET); next() }
+  try { req.admin = jwt.verify(readCookie(req, COOKIE) || '', SECRET); if (req.admin.role) throw new Error('not an admin token'); next() }
   catch { res.status(401).json({ error: 'Not signed in' }) }
 }
 
@@ -222,6 +223,7 @@ admin.post('/images/:id/main', wrap(async (req, res) => {
 }))
 admin.delete('/images/:id', wrap(async (req, res) => { await db.execute({ sql: 'DELETE FROM product_images WHERE id = ?', args: [num(req.params.id)] }); res.json({ ok: true }) }))
 
+registerShop({ app, admin, db, wrap, clean, num, readCookie, SECRET, PROD })
 app.use('/api/admin', admin)
 app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }))
 
@@ -239,6 +241,7 @@ app.use((err, req, res, next) => { // eslint-disable-line no-unused-vars
 })
 
 await init()
+await initShop(db)
 if (!ON_VERCEL) {
   const port = Number(process.env.PORT) || 8787
   app.listen(port, () => console.log(`API listening on http://localhost:${port}`))

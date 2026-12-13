@@ -5,3 +5,4 @@ export const btn = {
   outline: 'border-2 border-navy-900/15 text-navy-900 hover:border-aqua-500 hover:text-aqua-500',
   whatsapp: 'bg-[#128c4a] text-white hover:bg-[#0f7a41]',
 }
+export const field = 'w-full rounded-xl border border-navy-900/20 bg-white px-4 py-3 text-base text-navy-900 placeholder:text-navy-700/50 focus:border-aqua-500'

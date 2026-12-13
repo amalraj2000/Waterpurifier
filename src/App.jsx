@@ -13,6 +13,9 @@ import { Services, WhyUs, HowItWorks } from './components/Services'
 import { Signs, TdsGuide } from './components/Guide'
 import MobileBar from './components/MobileBar'
 import BookingForm from './components/BookingForm'
+import ProductPage from './components/ProductPage'
+import Checkout from './components/Checkout'
+import Account from './components/Account'
 import { About, Testimonials, FAQ, Contact, Footer } from './components/Info'
 
 const Admin = lazy(() => import('./components/Admin'))
@@ -20,13 +23,17 @@ const Admin = lazy(() => import('./components/Admin'))
 const route = () => {
   const base = import.meta.env.BASE_URL.replace(/\/$/, '')
   const path = window.location.pathname.replace(base, '').replace(/\/(index\.html)?$/, '')
-  return path === '' ? 'home' : path === '/admin' ? 'admin' : 'other'
+  return path === '' ? 'home' : path === '/admin' ? 'admin' : path
 }
 
 export default function App() {
   const [service, setService] = useState('')
   const r = route()
   if (r === 'admin') return <Suspense fallback={<p className="p-8 text-center">Loading…</p>}><Admin /></Suspense>
+  let m
+  if ((m = /^\/product\/([\w-]+)$/.exec(r))) return <ProductPage id={m[1]} />
+  if ((m = /^\/checkout\/([\w-]+)$/.exec(r))) return <Checkout id={m[1]} />
+  if (r === '/orders' || r === '/profile') return <Account view={r.slice(1)} />
   if (r !== 'home') return <><Cursor /><NotFound /></>
   return (
     <>

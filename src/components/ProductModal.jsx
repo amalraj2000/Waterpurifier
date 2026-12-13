@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { Check, ChevronLeft, ChevronRight, MessageCircle, Phone, X, ExternalLink, Info } from 'lucide-react'
+import { Check, ChevronLeft, ChevronRight, MessageCircle, Phone, X, ExternalLink, Info, ShoppingCart } from 'lucide-react'
 import { PurifierIllustration, Droplet } from './ui'
 import { btn } from './styles'
 import { priceInfo } from '../lib/price'
-import { whatsappLink, productMessage, telLink } from '../lib/whatsapp'
+import { whatsappLink, productMessage } from '../lib/whatsapp'
 
-function Table({ title, rows }) {
+export function Table({ title, rows }) {
   return (
     <section className="mt-5 first:mt-0">
       <h4 className="mb-2 text-sm font-bold uppercase tracking-wide text-aqua-500">{title}</h4>
@@ -21,10 +21,11 @@ function Table({ title, rows }) {
   )
 }
 
-function Gallery({ product }) {
+export function Gallery({ product }) {
   const imgs = product.images || []
   const ref = useRef(null)
   const [i, setI] = useState(0)
+  const [ratios, setRatios] = useState({}) // width/height of each photo, so the box matches the current one
   const go = (n) => { const el = ref.current; if (el) el.scrollTo({ left: ((n + imgs.length) % imgs.length) * el.clientWidth, behavior: 'smooth' }) }
   const onScroll = () => { const el = ref.current; if (el) setI(Math.round(el.scrollLeft / el.clientWidth)) }
   useEffect(() => {
@@ -39,10 +40,10 @@ function Gallery({ product }) {
       <Droplet className="animate-float absolute -right-2 bottom-24 h-16 w-16 text-aqua-300/30 [animation-delay:-2s]" />
       <div className="relative mx-auto w-full max-w-md overflow-hidden rounded-3xl shadow-xl ring-1 ring-black/5" style={{ background: '#fff' }}>
         {imgs.length ? (
-          <div ref={ref} onScroll={onScroll} className="no-scrollbar flex snap-x snap-mandatory items-center overflow-x-auto scroll-smooth" role="group" aria-roledescription="carousel" aria-label={`${product.name} photos`}>
+          <div ref={ref} onScroll={onScroll} className="no-scrollbar flex max-h-[55vh] snap-x snap-mandatory overflow-x-auto scroll-smooth transition-[aspect-ratio] md:max-h-[28rem]" style={{ aspectRatio: ratios[i] || 1 }} role="group" aria-roledescription="carousel" aria-label={`${product.name} photos`}>
             {imgs.map((m, k) => (
-              <div key={m.id} className="grid w-full shrink-0 snap-center place-items-center" role="group" aria-roledescription="slide" aria-label={`Photo ${k + 1} of ${imgs.length}`}>
-                <img src={m.url} alt={k === 0 ? product.name : `${product.name}, photo ${k + 1}`} loading={k === 0 ? 'eager' : 'lazy'} className="block h-auto max-h-[55vh] w-full object-contain md:max-h-[28rem]" draggable="false" />
+              <div key={m.id} className="grid h-full w-full shrink-0 snap-center place-items-center" role="group" aria-roledescription="slide" aria-label={`Photo ${k + 1} of ${imgs.length}`}>
+                <img src={m.url} alt={k === 0 ? product.name : `${product.name}, photo ${k + 1}`} loading={k === 0 ? 'eager' : 'lazy'} className="block h-full w-full object-contain" draggable="false" onLoad={(e) => { const { naturalWidth: w, naturalHeight: h } = e.currentTarget; if (w && h) setRatios((r) => (r[k] ? r : { ...r, [k]: w / h })) }} />
               </div>
             ))}
           </div>
@@ -74,15 +75,46 @@ function Gallery({ product }) {
   )
 }
 
+const hasSpecsOf = (product) => { const d = product.details || {}; return !!(d.info || d.features || d.filters || d.specs || d.notSpecified || d.website) }
+
+export function DetailsBody({ product, tab }) {
+  const d = product.details || {}
+  const hasSpecs = hasSpecsOf(product)
+  const featureList = product.features?.length ? product.features : d.featureList || []
+  return tab === 'overview' ? (
+                <div className="space-y-5">
+                  {(product.longDescription || d.description || product.description) && <p className="whitespace-pre-line text-navy-700">{product.longDescription || d.description || product.description}</p>}
+                  {featureList.length > 0 && (
+                    <section><h4 className="mb-2 text-sm font-bold uppercase tracking-wide text-aqua-500">Key features</h4>
+                      <ul className="grid gap-2 sm:grid-cols-1">{featureList.map((f) => <li key={f} className="flex gap-2.5 text-navy-800"><span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-aqua-100 text-aqua-500"><Check size={13} aria-hidden="true" /></span>{f}</li>)}</ul></section>
+                  )}
+                  {d.colours && (
+                    <section><h4 className="mb-2 text-sm font-bold uppercase tracking-wide text-aqua-500">Available colours</h4>
+                      <ul className="flex flex-wrap gap-2">{d.colours.map(([n, c]) => <li key={n} className="flex items-center gap-2 rounded-full border border-navy-900/10 px-3 py-1.5 text-sm"><span className="h-5 w-5 rounded-full border border-black/10" style={{ background: c }} aria-hidden="true" />{n}</li>)}</ul></section>
+                  )}
+                  {!hasSpecs && <p className="flex gap-2 rounded-xl bg-aqua-50 p-3 text-sm text-navy-700"><Info size={16} className="mt-0.5 shrink-0 text-aqua-500" aria-hidden="true" />Exact specifications, models and availability vary. Message us for details of what we currently stock.</p>}
+                </div>
+  ) : (
+                <div>
+                  {d.info && <Table title="Product information" rows={d.info} />}
+                  {d.features && <Table title="Key features" rows={d.features} />}
+                  {d.filters && <Table title="Filter functions (as advertised)" rows={d.filters} />}
+                  {d.specs && <Table title="Specifications" rows={d.specs} />}
+                  {d.notSpecified && <p className="mt-4 rounded-xl bg-amber-50 p-3 text-sm text-amber-900"><strong>Not specified in the information we have:</strong> {d.notSpecified.join(', ')}. Message us to ask about these.</p>}
+                  {d.website && <a className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-aqua-500 underline" href={`https://${d.website}`} target="_blank" rel="noopener noreferrer">{d.website} <ExternalLink size={14} aria-hidden="true" /></a>}
+                </div>
+  )
+}
+
 export default function ProductModal({ product, onClose }) {
   const d = product.details || {}
-  const hasSpecs = !!(d.info || d.features || d.filters || d.specs || d.notSpecified || d.website)
+  const hasSpecs = hasSpecsOf(product)
   const [tab, setTab] = useState('overview')
   const closeRef = useRef(null)
-  const featureList = product.features?.length ? product.features : d.featureList || []
   const chips = (d.info || []).filter(([k]) => /^(brand|model|product type|type)/i.test(k)).slice(0, 3)
   const out = product.status === 'out_of_stock'
   const pr = priceInfo(product)
+  const buyable = !out && (pr.kind === 'offer' || pr.kind === 'mrp')
 
   useEffect(() => {
     document.body.style.overflow = 'hidden'
@@ -130,35 +162,15 @@ export default function ProductModal({ product, onClose }) {
             </div>
 
             <div className="px-5 pb-4 sm:px-7 md:flex-1 md:overflow-y-auto" role="tabpanel">
-              {tab === 'overview' ? (
-                <div className="space-y-5">
-                  {(product.longDescription || d.description || product.description) && <p className="whitespace-pre-line text-navy-700">{product.longDescription || d.description || product.description}</p>}
-                  {featureList.length > 0 && (
-                    <section><h4 className="mb-2 text-sm font-bold uppercase tracking-wide text-aqua-500">Key features</h4>
-                      <ul className="grid gap-2 sm:grid-cols-1">{featureList.map((f) => <li key={f} className="flex gap-2.5 text-navy-800"><span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-aqua-100 text-aqua-500"><Check size={13} aria-hidden="true" /></span>{f}</li>)}</ul></section>
-                  )}
-                  {d.colours && (
-                    <section><h4 className="mb-2 text-sm font-bold uppercase tracking-wide text-aqua-500">Available colours</h4>
-                      <ul className="flex flex-wrap gap-2">{d.colours.map(([n, c]) => <li key={n} className="flex items-center gap-2 rounded-full border border-navy-900/10 px-3 py-1.5 text-sm"><span className="h-5 w-5 rounded-full border border-black/10" style={{ background: c }} aria-hidden="true" />{n}</li>)}</ul></section>
-                  )}
-                  {!hasSpecs && <p className="flex gap-2 rounded-xl bg-aqua-50 p-3 text-sm text-navy-700"><Info size={16} className="mt-0.5 shrink-0 text-aqua-500" aria-hidden="true" />Exact specifications, models and availability vary. Message us for details of what we currently stock.</p>}
-                </div>
-              ) : (
-                <div>
-                  {d.info && <Table title="Product information" rows={d.info} />}
-                  {d.features && <Table title="Key features" rows={d.features} />}
-                  {d.filters && <Table title="Filter functions (as advertised)" rows={d.filters} />}
-                  {d.specs && <Table title="Specifications" rows={d.specs} />}
-                  {d.notSpecified && <p className="mt-4 rounded-xl bg-amber-50 p-3 text-sm text-amber-900"><strong>Not specified in the information we have:</strong> {d.notSpecified.join(', ')}. Message us to ask about these.</p>}
-                  {d.website && <a className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-aqua-500 underline" href={`https://${d.website}`} target="_blank" rel="noopener noreferrer">{d.website} <ExternalLink size={14} aria-hidden="true" /></a>}
-                </div>
-              )}
+              <DetailsBody product={product} tab={tab} />
             </div>
 
             <div className="sticky bottom-0 z-10 shrink-0 border-t border-navy-900/10 bg-white p-4 shadow-[0_-8px_20px_rgba(7,29,63,.08)] sm:px-7 md:static md:shadow-none" style={{ paddingBottom: 'max(1rem, env(safe-area-inset-bottom))' }}>
               <div className="grid grid-cols-5 gap-3">
-                <a href={whatsappLink(productMessage(product.name))} target="_blank" rel="noopener noreferrer" className={`${btn.base} ${btn.whatsapp} col-span-3`}><MessageCircle size={18} aria-hidden="true" /> Enquire on WhatsApp</a>
-                <a href={telLink()} className={`${btn.base} ${btn.outline} col-span-2`}><Phone size={18} aria-hidden="true" /> Call</a>
+                {buyable
+                  ? <a href={`/product/${product.id}`} className={`${btn.base} ${btn.primary} col-span-3`}><ShoppingCart size={18} aria-hidden="true" /> Buy Now</a>
+                  : <span className={`${btn.base} col-span-3 cursor-not-allowed bg-navy-900/10 text-navy-700`}>{out ? 'Out of stock' : 'Price on request'}</span>}
+                <a href={whatsappLink(productMessage(product.name))} target="_blank" rel="noopener noreferrer" className={`${btn.base} ${btn.whatsapp} col-span-2`}><MessageCircle size={18} aria-hidden="true" /> Enquire</a>
               </div>
             </div>
           </div>

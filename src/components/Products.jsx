@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { MessageCircle } from 'lucide-react'
+import { MessageCircle, ShoppingCart } from 'lucide-react'
 import { useCatalog } from '../lib/useCatalog'
 import { SectionHeading, Reveal, PurifierIllustration } from './ui'
 import { btn } from './styles'
@@ -38,7 +38,7 @@ export function ProductCard({ product, onDetails }) {
         <div className="mt-auto pt-4">
           <PriceBlock product={product} />
           <div className="mt-4 grid gap-2 sm:grid-cols-2">
-            <button onClick={(e) => { e.stopPropagation(); onDetails(product) }} className={`${btn.base} ${btn.outline}`}>View Details</button>
+            <button onClick={(e) => { e.stopPropagation(); onDetails(product) }} className={`${btn.base} ${btn.primary}`}><ShoppingCart size={16} aria-hidden="true" /> Buy Now</button>
             <a href={whatsappLink(productMessage(product.name))} onClick={(e) => e.stopPropagation()} target="_blank" rel="noopener noreferrer" className={`${btn.base} ${btn.whatsapp}`}>
               <MessageCircle size={16} aria-hidden="true" /> Enquire
               <span className="sr-only"> on WhatsApp about {product.name}</span>

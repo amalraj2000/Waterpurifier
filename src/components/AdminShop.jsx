@@ -1,0 +1,144 @@
+import { useCallback, useEffect, useState } from 'react'
+import { Phone, Search, Trash2, ImagePlus, Save } from 'lucide-react'
+import { api } from '../lib/api'
+import { rupees } from '../lib/price'
+import { ORDER_LABEL, ORDER_TONE, payLabel, fmtDate } from '../lib/orders'
+
+const input = 'w-full min-h-[48px] rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-base text-slate-900 placeholder:text-slate-400 focus:border-sky-500'
+const btnBase = 'inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition disabled:opacity-60'
+const btnP = `${btnBase} bg-sky-600 text-white hover:bg-sky-700`
+const btnS = `${btnBase} border border-slate-300 bg-white text-slate-800 hover:bg-slate-50`
+const STATUSES = ['placed', 'confirmed', 'shipped', 'delivered', 'cancelled']
+
+function Search_({ q, setQ, label }) {
+  return (
+    <div className="relative mb-4"><Search size={18} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true" />
+      <label htmlFor="adm-search" className="sr-only">{label}</label>
+      <input id="adm-search" className={`${input} pl-11`} placeholder={label} value={q} onChange={(e) => setQ(e.target.value)} /></div>
+  )
+}
+
+export function Orders({ notify }) {
+  const [rows, setRows] = useState(null), [q, setQ] = useState(''), [flt, setFlt] = useState('all')
+  const load = useCallback(() => api('/api/admin/orders').then(setRows).catch((e) => notify(e.message, true)), [notify])
+  useEffect(() => { load() }, [load])
+  async function update(o, patch, ok) {
+    setRows((r) => r.map((x) => (x.id === o.id ? { ...x, ...patch } : x)))
+    try { await api(`/api/admin/orders/${o.id}`, { method: 'PUT', body: patch }); notify(ok) } catch (e) { notify(e.message, true); load() }
+  }
+  const list = (rows || []).filter((o) => (flt === 'all' || o.status === flt) && `${o.id} ${o.productName} ${o.name} ${o.phone} ${o.customerPhone}`.toLowerCase().includes(q.trim().toLowerCase()))
+  const chip = (k, l) => <button key={k} onClick={() => setFlt(k)} aria-pressed={flt === k} className={`min-h-[40px] shrink-0 rounded-full px-4 text-sm font-semibold ${flt === k ? 'bg-sky-600 text-white' : 'bg-white text-slate-700 ring-1 ring-slate-300'}`}>{l}{rows && k !== 'all' ? ` (${rows.filter((o) => o.status === k).length})` : ''}</button>
+  return (
+    <section>
+      <div className="mb-4"><h2 className="text-xl font-bold text-slate-900">Orders</h2>{rows && <p className="text-sm text-slate-500">{rows.length} total · {rows.filter((o) => o.status === 'placed').length} new</p>}</div>
+      <Search_ q={q} setQ={setQ} label="Search order no, product, customer or phone" />
+      <div className="no-scrollbar mb-4 flex gap-2 overflow-x-auto pb-1">{chip('all', 'All')}{STATUSES.map((s) => chip(s, ORDER_LABEL[s]))}</div>
+      {!rows && <p className="py-10 text-center text-slate-500">Loading…</p>}
+      <ul className="grid gap-3">
+        {list.map((o) => (
+          <li key={o.id} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="font-bold text-slate-900">Order #{o.id} <span className="text-sm font-normal text-slate-500">· {fmtDate(o.createdAt)}</span></p>
+              <span className={`rounded-full px-3 py-1 text-xs font-bold ${ORDER_TONE[o.status]}`}>{ORDER_LABEL[o.status]}</span>
+            </div>
+            <div className="mt-3 flex gap-3">
+              <div className="grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-xl bg-white ring-1 ring-slate-200">{o.image && <img src={o.image} alt="" className="h-full w-full object-contain" />}</div>
+              <div className="min-w-0"><p className="line-clamp-2 font-semibold leading-snug text-slate-900">{o.productName}</p>
+                <p className="text-sm text-slate-600">{o.qty} × {rupees(o.unitPrice)} = <strong className="text-slate-900">{rupees(o.total)}</strong></p></div>
+            </div>
+            <div className="mt-3 grid gap-3 text-sm text-slate-700 sm:grid-cols-2">
+              <div><p className="font-semibold text-slate-900">{o.name}</p>
+                <a href={`tel:+91${o.phone}`} className="inline-flex items-center gap-1.5 font-semibold text-sky-700"><Phone size={14} aria-hidden="true" /> {o.phone}</a>
+                <p className="mt-1">{o.address} – {o.pincode}</p></div>
+              <div><p className="font-semibold text-slate-900">Payment</p><p>{payLabel(o)}</p>{o.paymentRef && <p className="break-all text-xs text-slate-500">UTR / Ref: {o.paymentRef}</p>}</div>
+            </div>
+            <div className="mt-4 flex flex-wrap items-end gap-3 border-t border-slate-100 pt-3">
+              <div className="min-w-[10rem] flex-1"><label htmlFor={`st-${o.id}`} className="mb-1 block text-xs font-semibold text-slate-600">Order status</label>
+                <select id={`st-${o.id}`} className={input} value={o.status} onChange={(e) => update(o, { status: e.target.value }, `Order #${o.id}: ${ORDER_LABEL[e.target.value]}`)}>{STATUSES.map((s) => <option key={s} value={s}>{ORDER_LABEL[s]}</option>)}</select></div>
+              {o.paymentStatus === 'paid'
+                ? <button className={btnS} onClick={() => update(o, { paymentStatus: 'pending' }, 'Marked as not paid')}>Mark unpaid</button>
+                : <button className={btnP} onClick={() => update(o, { paymentStatus: 'paid' }, 'Marked as paid')}>Mark as paid</button>}
+            </div>
+          </li>
+        ))}
+        {rows && !list.length && <li className="rounded-2xl bg-white p-8 text-center text-slate-500">No orders found.</li>}
+      </ul>
+    </section>
+  )
+}
+
+export function Customers({ notify }) {
+  const [rows, setRows] = useState(null), [q, setQ] = useState('')
+  useEffect(() => { api('/api/admin/customers').then(setRows).catch((e) => notify(e.message, true)) }, [notify])
+  const list = (rows || []).filter((c) => `${c.name} ${c.phone}`.toLowerCase().includes(q.trim().toLowerCase()))
+  return (
+    <section>
+      <div className="mb-4"><h2 className="text-xl font-bold text-slate-900">Customers</h2>{rows && <p className="text-sm text-slate-500">{rows.length} registered</p>}</div>
+      <Search_ q={q} setQ={setQ} label="Search by name or phone" />
+      {!rows && <p className="py-10 text-center text-slate-500">Loading…</p>}
+      <ul className="grid gap-3 lg:grid-cols-2">
+        {list.map((c) => (
+          <li key={c.id} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0"><p className="truncate font-bold text-slate-900">{c.name}</p>
+                <a href={`tel:+91${c.phone}`} className="inline-flex items-center gap-1.5 text-sm font-semibold text-sky-700"><Phone size={14} aria-hidden="true" /> +91 {c.phone}</a></div>
+              <div className="shrink-0 text-right"><p className="text-sm font-semibold text-slate-900">{c.orders} order{c.orders === 1 ? '' : 's'}</p><p className="text-xs text-slate-500">{rupees(c.spent)}</p></div>
+            </div>
+            {c.address && <p className="mt-2 text-sm text-slate-600">{c.address}</p>}
+            <p className="mt-2 text-xs text-slate-400">Joined {fmtDate(c.createdAt)}</p>
+          </li>
+        ))}
+        {rows && !list.length && <li className="rounded-2xl bg-white p-8 text-center text-slate-500 lg:col-span-2">No customers yet.</li>}
+      </ul>
+    </section>
+  )
+}
+
+async function qrToDataUrl(file) {
+  const bmp = await createImageBitmap(file)
+  const scale = Math.min(1, 700 / Math.max(bmp.width, bmp.height))
+  const c = document.createElement('canvas'); c.width = Math.round(bmp.width * scale); c.height = Math.round(bmp.height * scale)
+  const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height); ctx.drawImage(bmp, 0, 0, c.width, c.height)
+  return c.toDataURL('image/png')
+}
+
+export function Payment({ notify }) {
+  const [f, setF] = useState(null), [qr, setQr] = useState(''), [qrChanged, setQrChanged] = useState(false), [busy, setBusy] = useState(false)
+  useEffect(() => { api('/api/admin/payment').then((d) => { setF({ upiId: d.upiId, upiName: d.upiName }); setQr(d.qr) }).catch((e) => notify(e.message, true)) }, [notify])
+  if (!f) return <p className="py-10 text-center text-slate-500">Loading…</p>
+  async function pick(e) {
+    const file = e.target.files?.[0]; e.target.value = ''
+    if (!file) return
+    try { setQr(await qrToDataUrl(file)); setQrChanged(true) } catch { notify('Could not read that image', true) }
+  }
+  async function save(e) {
+    e.preventDefault(); setBusy(true)
+    try {
+      const body = { upiId: f.upiId, upiName: f.upiName }
+      if (qrChanged) body.qr = qr || null
+      const d = await api('/api/admin/payment', { method: 'PUT', body })
+      setF({ upiId: d.upiId, upiName: d.upiName }); setQr(d.qr); setQrChanged(false); notify('Payment settings saved')
+    } catch (x) { notify(x.message, true) } finally { setBusy(false) }
+  }
+  return (
+    <section className="max-w-xl">
+      <h2 className="mb-1 text-xl font-bold text-slate-900">Payment settings</h2>
+      <p className="mb-4 text-sm text-slate-500">Customers who choose Online payment see this UPI ID and QR code at checkout. Leave the UPI ID empty to switch online payment off (Cash on delivery stays).</p>
+      <form onSubmit={save} className="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div><label htmlFor="upi-id" className="mb-1 block text-sm font-semibold text-slate-800">UPI ID</label>
+          <input id="upi-id" className={input} value={f.upiId} onChange={(e) => setF({ ...f, upiId: e.target.value.trim() })} placeholder="name@bank" maxLength={80} autoCapitalize="none" /></div>
+        <div><label htmlFor="upi-name" className="mb-1 block text-sm font-semibold text-slate-800">Account name <span className="font-normal text-slate-500">(optional)</span></label>
+          <input id="upi-name" className={input} value={f.upiName} onChange={(e) => setF({ ...f, upiName: e.target.value })} placeholder="Techno Water Solution" maxLength={80} /></div>
+        <div>
+          <p className="mb-1 text-sm font-semibold text-slate-800">UPI QR code <span className="font-normal text-slate-500">(optional)</span></p>
+          {qr ? <img src={qr} alt="UPI QR code" className="mb-3 h-48 w-48 rounded-xl border border-slate-200 bg-white object-contain p-2" /> : <p className="mb-3 rounded-xl border-2 border-dashed border-slate-300 p-5 text-center text-sm text-slate-500">No QR uploaded</p>}
+          <div className="flex flex-wrap gap-2">
+            <label className={`${btnS} cursor-pointer`}><ImagePlus size={18} aria-hidden="true" /> {qr ? 'Change QR' : 'Upload QR'}<input type="file" accept="image/*" className="hidden" onChange={pick} /></label>
+            {qr && <button type="button" onClick={() => { setQr(''); setQrChanged(true) }} className={`${btnBase} border border-red-200 bg-white text-red-700 hover:bg-red-50`}><Trash2 size={18} aria-hidden="true" /> Remove</button>}
+          </div>
+        </div>
+        <button disabled={busy} className={btnP}><Save size={18} aria-hidden="true" /> {busy ? 'Saving…' : 'Save settings'}</button>
+      </form>
+    </section>
+  )
+}

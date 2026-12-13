@@ -2,7 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { api } from '../lib/api'
 import { site } from '../config/site'
 import { priceInfo } from '../lib/price'
-import { Droplets, LogOut, Plus, Pencil, Trash2, Star, X, ImagePlus, Eye, Search, Check, AlertCircle, LayoutDashboard, Package, Tags, UserCircle, KeyRound, Menu, ChevronDown, ExternalLink } from 'lucide-react'
+import { Orders, Customers, Payment } from './AdminShop'
+import { Droplets, LogOut, Plus, Pencil, Trash2, Star, X, ImagePlus, Eye, Search, Check, AlertCircle, LayoutDashboard, Package, Tags, UserCircle, KeyRound, Menu, ChevronDown, ExternalLink, ShoppingBag, Users, Wallet } from 'lucide-react'
 
 // ---------- shared styles ----------
 const input = 'w-full min-h-[48px] rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-base text-slate-900 placeholder:text-slate-400 focus:border-sky-500'
@@ -456,8 +457,8 @@ function Profile({ user, setUser, notify, section }) {
 }
 
 // ---------- shell: sidebar + header ----------
-const MENU = [['dashboard', 'Dashboard', LayoutDashboard], ['products', 'Products', Package], ['categories', 'Categories', Tags], ['profile', 'My profile', UserCircle]]
-const TITLES = { dashboard: 'Dashboard', products: 'Products', categories: 'Categories', profile: 'My profile' }
+const MENU = [['dashboard', 'Dashboard', LayoutDashboard], ['products', 'Products', Package], ['categories', 'Categories', Tags], ['orders', 'Orders', ShoppingBag], ['customers', 'Customers', Users], ['payment', 'Payment settings', Wallet], ['profile', 'My profile', UserCircle]]
+const TITLES = { dashboard: 'Dashboard', products: 'Products', categories: 'Categories', orders: 'Orders', customers: 'Customers', payment: 'Payment settings', profile: 'My profile' }
 
 function ProfileMenu({ user, go, onLogout }) {
   const [open, setOpen] = useState(false), ref = useRef(null)
@@ -560,6 +561,9 @@ export default function Admin() {
           {tab === 'dashboard' && <Dashboard go={go} />}
           {tab === 'products' && <Products categories={cats} notify={notify} />}
           {tab === 'categories' && <Categories rows={cats} reload={loadCats} notify={notify} />}
+          {tab === 'orders' && <Orders notify={notify} />}
+          {tab === 'customers' && <Customers notify={notify} />}
+          {tab === 'payment' && <Payment notify={notify} />}
           {tab === 'profile' && <Profile user={user} setUser={setUser} notify={notify} section={section} />}
         </main>
       </div>
