@@ -5,7 +5,7 @@ import { priceInfo } from '../lib/price'
 import { whatsappLink, productMessage } from '../lib/whatsapp'
 import { btn } from './styles'
 import PageShell from './PageShell'
-import { Gallery, DetailsBody } from './ProductModal'
+import { Gallery, DetailsBody } from './ProductParts'
 
 export function NotAvailable() {
   return (
