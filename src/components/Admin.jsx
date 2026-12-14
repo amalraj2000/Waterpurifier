@@ -415,7 +415,7 @@ function Greeting({ who }) {
     <div className="mb-5 flex flex-wrap items-end justify-between gap-3 rounded-2xl bg-gradient-to-r from-sky-600 to-cyan-500 p-5 text-white shadow-sm">
       <div className="min-w-0"><h2 className="truncate text-2xl font-extrabold">{hi}, {who}!</h2>
         <p className="text-sm text-white/85">{now.toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</p></div>
-      <p className="text-3xl font-extrabold tabular-nums" aria-label="Current time">{now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}</p>
+      <p className="text-3xl font-extrabold tabular-nums" aria-label="Current time">{now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', second: '2-digit', hour12: true })}</p>
     </div>
   )
 }
