@@ -5,7 +5,7 @@ import { priceInfo } from '../lib/price'
 import { Orders, Customers, Payment } from './AdminShop'
 import DataTable from './DataTable'
 import AdminLoginModal from './AdminLoginModal'
-import { Droplets, LogOut, Plus, Pencil, Trash2, Star, X, ImagePlus, Eye, Search, Check, AlertCircle, LayoutDashboard, Package, Tags, UserCircle, KeyRound, Menu, ChevronDown, ExternalLink, ShoppingBag, Users, Wallet } from 'lucide-react'
+import { Droplets, LogOut, Plus, Pencil, Trash2, Star, X, ImagePlus, Eye, Search, Check, AlertCircle, LayoutDashboard, Package, Tags, UserCircle, KeyRound, Menu, ChevronDown, ExternalLink, ShoppingBag, Users, Wallet, Bell } from 'lucide-react'
 
 // ---------- shared styles ----------
 const input = 'w-full min-h-[48px] rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-base text-slate-900 placeholder:text-slate-400 focus:border-sky-500'
@@ -26,6 +26,23 @@ async function toDataUrl(file) {
   c.width = Math.round(bmp.width * scale); c.height = Math.round(bmp.height * scale)
   const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height); ctx.drawImage(bmp, 0, 0, c.width, c.height)
   return c.toDataURL('image/jpeg', 0.86)
+}
+
+// Round avatar: the admin's photo, or the first letter of their name.
+function Avatar({ me, user, size = 'h-9 w-9', text = '' }) {
+  const label = (me.name || user || '?')[0]
+  return me.photo
+    ? <img src={me.photo} alt="" className={`${size} shrink-0 rounded-full object-cover`} />
+    : <span className={`grid ${size} shrink-0 place-items-center rounded-full bg-sky-600 font-bold uppercase text-white ${text}`}>{label}</span>
+}
+
+// Square-crop and shrink a profile photo (256px JPEG).
+async function toAvatar(file) {
+  const bmp = await createImageBitmap(file)
+  const side = Math.min(bmp.width, bmp.height), c = document.createElement('canvas')
+  c.width = c.height = 256
+  c.getContext('2d').drawImage(bmp, (bmp.width - side) / 2, (bmp.height - side) / 2, side, side, 0, 0, 256, 256)
+  return c.toDataURL('image/jpeg', 0.85)
 }
 
 // ---------- small building blocks ----------
@@ -389,25 +406,45 @@ function Categories({ rows, reload, notify }) {
 }
 
 // ---------- dashboard overview ----------
-function Dashboard({ go }) {
-  const [prods, setProds] = useState(null), [cats, setCats] = useState(null)
-  useEffect(() => { api('/api/admin/products').then(setProds).catch(() => setProds([])); api('/api/admin/categories').then(setCats).catch(() => setCats([])) }, [])
+function Greeting({ who }) {
+  const [now, setNow] = useState(() => new Date())
+  useEffect(() => { const t = setInterval(() => setNow(new Date()), 1000); return () => clearInterval(t) }, [])
+  const h = now.getHours()
+  const hi = h < 5 ? 'Good night' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : h < 21 ? 'Good evening' : 'Good night'
+  return (
+    <div className="mb-5 flex flex-wrap items-end justify-between gap-3 rounded-2xl bg-gradient-to-r from-sky-600 to-cyan-500 p-5 text-white shadow-sm">
+      <div className="min-w-0"><h2 className="truncate text-2xl font-extrabold">{hi}, {who}!</h2>
+        <p className="text-sm text-white/85">{now.toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</p></div>
+      <p className="text-3xl font-extrabold tabular-nums" aria-label="Current time">{now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}</p>
+    </div>
+  )
+}
+
+function Dashboard({ go, who }) {
+  const [prods, setProds] = useState(null), [orders, setOrders] = useState(null), [custs, setCusts] = useState(null)
+  useEffect(() => {
+    api('/api/admin/products').then(setProds).catch(() => setProds([]))
+    api('/api/admin/orders').then(setOrders).catch(() => setOrders([]))
+    api('/api/admin/customers').then(setCusts).catch(() => setCusts([]))
+  }, [])
   const n = (f) => (prods ? prods.filter(f).length : '–')
   const cards = [
-    ['Total products', prods ? prods.length : '–', Package, 'bg-sky-100 text-sky-700'],
+    ['Total orders', orders ? orders.length : '–', ShoppingBag, 'bg-violet-100 text-violet-700', 'orders'],
+    ['New orders', orders ? orders.filter((o) => o.status === 'placed').length : '–', Bell, 'bg-rose-100 text-rose-700', 'orders'],
+    ['Customers', custs ? custs.length : '–', Users, 'bg-teal-100 text-teal-700', 'customers'],
+    ['Total products', prods ? prods.length : '–', Package, 'bg-sky-100 text-sky-700', 'products'],
     ['Active (on website)', n((p) => p.status !== 'draft'), Check, 'bg-green-100 text-green-700'],
     ['Inactive (hidden)', n((p) => p.status === 'draft'), X, 'bg-slate-200 text-slate-700'],
     ['Out of stock', n((p) => p.status === 'out_of_stock'), AlertCircle, 'bg-amber-100 text-amber-700'],
   ]
   return (
     <section>
-      <h2 className="text-xl font-bold text-slate-900">Welcome back</h2>
-      <p className="mb-5 text-sm text-slate-500">A quick look at your catalogue.</p>
+      <Greeting who={who} />
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {cards.map(([label, value, icon, tone]) => {
+        {cards.map(([label, value, icon, tone, to]) => {
           const Ic = icon
           return (
-            <div key={label} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+            <div key={label} onClick={to ? () => go(to) : undefined} className={`rounded-2xl border border-slate-200 bg-white p-4 shadow-sm ${to ? 'cursor-pointer transition hover:border-sky-400' : ''}`}>
               <span className={`grid h-10 w-10 place-items-center rounded-xl ${tone}`}><Ic size={20} aria-hidden="true" /></span>
               <p className="mt-3 text-3xl font-extrabold text-slate-900">{value}</p>
               <p className="text-sm text-slate-500">{label}</p>
@@ -415,17 +452,23 @@ function Dashboard({ go }) {
           )
         })}
       </div>
-      <div className="mt-6 grid gap-3 sm:grid-cols-3">
-        <button onClick={() => go('products')} className={`${btnP} justify-start`}><Plus size={18} /> Manage products</button>
-        <button onClick={() => go('categories')} className={`${btnS} justify-start`}><Tags size={18} /> Categories ({cats ? cats.length : '–'})</button>
-        <a href="/" target="_blank" rel="noopener noreferrer" className={`${btnS} justify-start`}><Eye size={18} /> View website</a>
-      </div>
     </section>
   )
 }
 
 // ---------- profile + password ----------
-function Profile({ user, setUser, notify, section }) {
+function Profile({ user, setUser, me, setMe, notify, section }) {
+  const [dn, setDn] = useState(me.name), [photo, setPhoto] = useState(me.photo), [errD, setErrD] = useState('')
+  async function pick(e) {
+    const f = e.target.files?.[0]; e.target.value = ''
+    if (!f) return
+    if (!f.type.startsWith('image/')) { setErrD('Please choose an image file.'); return }
+    try { setPhoto(await toAvatar(f)); setErrD('') } catch { setErrD('Could not read that image.') }
+  }
+  async function saveDetails(e) {
+    e.preventDefault(); setErrD('')
+    try { const d = await api('/api/auth/details', { method: 'PUT', body: { name: dn, photo } }); setMe({ name: d.name, photo: d.photo }); notify('Profile saved') } catch (x) { setErrD(x.message) }
+  }
   const [name, setName] = useState(user), [pw1, setPw1] = useState(''), [err1, setErr1] = useState('')
   const [cur, setCur] = useState(''), [next, setNext] = useState(''), [confirm2, setConfirm2] = useState(''), [err2, setErr2] = useState('')
   const pwRef = useRef(null)
@@ -443,10 +486,21 @@ function Profile({ user, setUser, notify, section }) {
     <section className="max-w-2xl space-y-6">
       <h2 className="text-xl font-bold text-slate-900">My profile</h2>
       <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-        <div className="mb-5 flex items-center gap-4">
-          <span className="grid h-16 w-16 place-items-center rounded-full bg-sky-600 text-2xl font-bold uppercase text-white">{user[0]}</span>
-          <div className="min-w-0"><p className="truncate text-lg font-bold text-slate-900">{user}</p><p className="text-sm text-slate-500">Administrator · {site.name}</p></div>
-        </div>
+        <form onSubmit={saveDetails} className="mb-6 space-y-4 border-b border-slate-100 pb-6">
+          <div className="flex items-center gap-4">
+            <Avatar me={{ name: dn, photo }} user={user} size="h-20 w-20" text="text-3xl" />
+            <div className="min-w-0 space-y-2">
+              <div className="flex flex-wrap gap-2">
+                <label className={`${btnS} cursor-pointer`}><ImagePlus size={16} aria-hidden="true" /> {photo ? 'Change photo' : 'Upload photo'}<input type="file" accept="image/*" className="sr-only" onChange={pick} /></label>
+                {photo && <button type="button" className={btnS} onClick={() => setPhoto('')}><Trash2 size={16} aria-hidden="true" /> Remove</button>}
+              </div>
+              <p className="text-xs text-slate-500">Any image; it is cropped to a square.</p>
+            </div>
+          </div>
+          <Field id="pn" label="Your name" hint="Shown in the admin header."><input id="pn" className={input} maxLength={80} value={dn} onChange={(e) => setDn(e.target.value)} placeholder="e.g. Techno Water Admin" /></Field>
+          {errD && <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-800">{errD}</p>}
+          <button className={btnP} disabled={dn === me.name && photo === me.photo}>Save name & photo</button>
+        </form>
         <form onSubmit={saveProfile} className="space-y-4">
           <Field id="pu" label="Login username or email" hint="You use this to sign in."><input id="pu" className={input} autoCapitalize="none" value={name} onChange={(e) => setName(e.target.value)} required minLength={3} /></Field>
           <Field id="pcur" label="Current password" hint="Needed to confirm changes."><input id="pcur" type="password" className={input} autoComplete="current-password" value={pw1} onChange={(e) => setPw1(e.target.value)} required /></Field>
@@ -474,7 +528,7 @@ function Profile({ user, setUser, notify, section }) {
 const MENU = [['dashboard', 'Dashboard', LayoutDashboard], ['products', 'Products', Package], ['categories', 'Categories', Tags], ['orders', 'Orders', ShoppingBag], ['customers', 'Customers', Users], ['payment', 'Payment settings', Wallet], ['profile', 'My profile', UserCircle]]
 const TITLES = { dashboard: 'Dashboard', products: 'Products', categories: 'Categories', orders: 'Orders', customers: 'Customers', payment: 'Payment settings', profile: 'My profile' }
 
-function ProfileMenu({ user, go, onLogout }) {
+function ProfileMenu({ user, me, go, onLogout }) {
   const [open, setOpen] = useState(false), ref = useRef(null)
   useEffect(() => {
     if (!open) return
@@ -488,12 +542,12 @@ function ProfileMenu({ user, go, onLogout }) {
   return (
     <div ref={ref} className="relative">
       <button onClick={() => setOpen(!open)} aria-haspopup="menu" aria-expanded={open} className="flex min-h-[44px] items-center gap-2 rounded-full border border-slate-200 bg-white py-1 pl-1 pr-3 hover:bg-slate-50">
-        <span className="grid h-9 w-9 place-items-center rounded-full bg-sky-600 font-bold uppercase text-white">{user[0]}</span>
-        <span className="hidden max-w-[10rem] truncate text-sm font-semibold text-slate-800 sm:block">{user}</span><ChevronDown size={16} className="text-slate-500" aria-hidden="true" />
+        <Avatar me={me} user={user} />
+        <span className="hidden max-w-[10rem] truncate text-sm font-semibold text-slate-800 sm:block">{me.name || user}</span><ChevronDown size={16} className="text-slate-500" aria-hidden="true" />
       </button>
       {open && (
         <div role="menu" className="absolute right-0 top-full z-50 mt-2 w-64 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl">
-          <div className="border-b border-slate-100 px-4 py-3"><p className="truncate font-bold text-slate-900">{user}</p><p className="text-xs text-slate-500">Administrator</p></div>
+          <div className="flex items-center gap-3 border-b border-slate-100 px-4 py-3"><Avatar me={me} user={user} size="h-10 w-10" /><div className="min-w-0"><p className="truncate font-bold text-slate-900">{me.name || user}</p><p className="truncate text-xs text-slate-500">{user}</p></div></div>
           <button role="menuitem" className={item} onClick={pick(() => go('profile'))}><UserCircle size={18} aria-hidden="true" /> My profile</button>
           <button role="menuitem" className={item} onClick={pick(() => go('profile', 'password'))}><KeyRound size={18} aria-hidden="true" /> Change password</button>
           <a role="menuitem" className={item} href="/" target="_blank" rel="noopener noreferrer"><ExternalLink size={18} aria-hidden="true" /> View website</a>
@@ -507,7 +561,7 @@ function ProfileMenu({ user, go, onLogout }) {
 export default function Admin() {
   const valid = Object.keys(TITLES)
   const initial = valid.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'dashboard'
-  const [user, setUser] = useState(undefined), [tab, setTab] = useState(initial), [section, setSection] = useState(null)
+  const [user, setUser] = useState(undefined), [me, setMe] = useState({ name: '', photo: '' }), [tab, setTab] = useState(initial), [section, setSection] = useState(null)
   const [cats, setCats] = useState([]), [toast, setToast] = useState(null), [drawer, setDrawer] = useState(false)
   const timer = useRef(0)
   const notify = useCallback((text, error = false) => { setToast({ text, error }); clearTimeout(timer.current); timer.current = setTimeout(() => setToast(null), 3000) }, [])
@@ -521,7 +575,7 @@ export default function Admin() {
     const m = document.createElement('meta'); m.name = 'robots'; m.content = 'noindex,nofollow'; document.head.appendChild(m)
     return () => { m.remove(); root.classList.remove('admin-area'); if (wasDark) root.classList.add('dark') }
   }, [])
-  const check = useCallback(() => api('/api/auth/me').then((d) => setUser(d.username)).catch(() => setUser(null)), [])
+  const check = useCallback(() => api('/api/auth/me').then((d) => { setUser(d.username); setMe({ name: d.name || '', photo: d.photo || '' }) }).catch(() => setUser(null)), [])
   useEffect(() => { check() }, [check])
   const loadCats = useCallback(() => api('/api/admin/categories').then(setCats).catch(() => {}), [])
   useEffect(() => { if (user) loadCats() }, [user, loadCats])
@@ -569,16 +623,16 @@ export default function Admin() {
             <button onClick={() => setDrawer(true)} aria-label="Open menu" aria-expanded={drawer} aria-controls="admin-sidebar" className="grid h-11 w-11 place-items-center rounded-xl hover:bg-slate-100 lg:hidden"><Menu /></button>
             <h1 className="truncate text-lg font-bold text-slate-900">{TITLES[tab]}</h1>
           </div>
-          <ProfileMenu user={user} go={go} onLogout={logout} />
+          <ProfileMenu user={user} me={me} go={go} onLogout={logout} />
         </header>
         <main className="mx-auto max-w-6xl p-4 pb-24 lg:p-6">
-          {tab === 'dashboard' && <Dashboard go={go} />}
+          {tab === 'dashboard' && <Dashboard go={go} who={me.name || user} />}
           {tab === 'products' && <Products categories={cats} notify={notify} />}
           {tab === 'categories' && <Categories rows={cats} reload={loadCats} notify={notify} />}
           {tab === 'orders' && <Orders notify={notify} />}
           {tab === 'customers' && <Customers notify={notify} />}
           {tab === 'payment' && <Payment notify={notify} />}
-          {tab === 'profile' && <Profile user={user} setUser={setUser} notify={notify} section={section} />}
+          {tab === 'profile' && <Profile user={user} setUser={setUser} me={me} setMe={setMe} notify={notify} section={section} />}
         </main>
       </div>
       <Toast t={toast} />

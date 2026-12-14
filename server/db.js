@@ -51,6 +51,12 @@ export async function init() {
     if (!have.includes(col)) await db.execute(`ALTER TABLE products ADD COLUMN ${col} ${type}`)
   }
 
+  // Admin profile: display name + photo.
+  const ac = (await db.execute('PRAGMA table_info(admins)')).rows.map((r) => String(r.name))
+  for (const [col, type] of [['display_name', "TEXT NOT NULL DEFAULT ''"], ['photo', "TEXT NOT NULL DEFAULT ''"]]) {
+    if (!ac.includes(col)) await db.execute(`ALTER TABLE admins ADD COLUMN ${col} ${type}`)
+  }
+
   // First admin, from env, only when none exists.
   const admins = await db.execute('SELECT COUNT(*) AS n FROM admins')
   if (Number(admins.rows[0].n) === 0) {

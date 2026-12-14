@@ -65,7 +65,18 @@ app.post('/api/auth/login', wrap(async (req, res) => {
   res.json({ username: row.username })
 }))
 app.post('/api/auth/logout', (req, res) => { res.clearCookie(COOKIE, { path: '/' }); res.json({ ok: true }) })
-app.get('/api/auth/me', requireAuth, (req, res) => res.json({ username: req.admin.u }))
+const adminCard = async (id, username) => {
+  const r = await db.execute({ sql: 'SELECT display_name, photo FROM admins WHERE id = ?', args: [id] })
+  return { username, name: String(r.rows[0]?.display_name || ''), photo: String(r.rows[0]?.photo || '') }
+}
+app.get('/api/auth/me', requireAuth, wrap(async (req, res) => res.json(await adminCard(req.admin.sub, req.admin.u))))
+app.put('/api/auth/details', requireAuth, wrap(async (req, res) => {
+  const name = clean(req.body.name, 80)
+  const photo = typeof req.body.photo === 'string' ? req.body.photo : ''
+  if (photo && (!/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(photo) || photo.length > 600_000)) return res.status(400).json({ error: 'Photo is invalid or too large' })
+  await db.execute({ sql: 'UPDATE admins SET display_name = ?, photo = ? WHERE id = ?', args: [name, photo, req.admin.sub] })
+  res.json({ username: req.admin.u, name, photo })
+}))
 app.put('/api/auth/profile', requireAuth, wrap(async (req, res) => {
   const username = clean(req.body.username, 80)
   if (username.length < 3) return res.status(400).json({ error: 'Username must be at least 3 characters' })
