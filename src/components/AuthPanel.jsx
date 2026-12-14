@@ -16,7 +16,7 @@ export default function AuthPanel({ onDone, intro }) {
     <form onSubmit={submit} className="space-y-4" noValidate>
       {intro && <p className="text-sm text-navy-700">{intro}</p>}
       <div><label htmlFor="au-phone" className="mb-1 block text-sm font-semibold text-navy-900">Mobile number</label>
-        <input id="au-phone" type="tel" inputMode="numeric" autoComplete="tel-national" placeholder="10-digit mobile number" maxLength={13} className={field} value={phone} onChange={(e) => setPhone(e.target.value)} required /></div>
+        <input id="au-phone" type="tel" inputMode="numeric" autoComplete="tel-national" placeholder="10-digit mobile number" maxLength={10} pattern="[6-9][0-9]{9}" title="Enter a 10-digit mobile number" className={field} value={phone} onChange={(e) => setPhone(e.target.value.replace(/\D/g, '').slice(0, 10))} required /></div>
       {err && <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm font-medium text-red-800">{err}</p>}
       <button disabled={busy} className={`${btn.base} ${btn.primary} w-full disabled:opacity-60`}>{busy ? 'Please wait…' : 'Continue'}</button>
     </form>

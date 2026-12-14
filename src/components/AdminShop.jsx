@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Phone, Search, Trash2, ImagePlus, Save } from 'lucide-react'
+import { Phone, Search, Trash2, ImagePlus, Save, Eye, X } from 'lucide-react'
 import { api } from '../lib/api'
 import { rupees } from '../lib/price'
 import DataTable from './DataTable'
@@ -19,8 +19,47 @@ function Search_({ q, setQ, label }) {
   )
 }
 
+function OrderView({ o, onClose, statusSel, payBtn }) {
+  useEffect(() => {
+    const k = (e) => e.key === 'Escape' && onClose()
+    document.addEventListener('keydown', k)
+    return () => document.removeEventListener('keydown', k)
+  }, [onClose])
+  const row = (k, v) => v ? <div className="grid gap-0.5 py-2.5 sm:grid-cols-3"><dt className="text-sm font-semibold text-slate-500">{k}</dt><dd className="break-words text-slate-900 sm:col-span-2">{v}</dd></div> : null
+  return (
+    <div className="fixed inset-0 z-[80] grid place-items-end bg-slate-900/60 sm:place-items-center sm:p-4" onClick={onClose} role="dialog" aria-modal="true" aria-label={`Order ${o.id} details`}>
+      <div className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-t-3xl bg-white p-5 shadow-2xl sm:rounded-3xl sm:p-7" style={{ background: '#fff', color: '#0f172a' }} onClick={(e) => e.stopPropagation()}>
+        <div className="flex items-start justify-between gap-3">
+          <div><h3 className="text-xl font-bold">Order #{o.id}</h3><p className="text-sm text-slate-500">{fmtDate(o.createdAt)}</p></div>
+          <div className="flex items-center gap-2"><span className={`rounded-full px-3 py-1 text-xs font-bold ${ORDER_TONE[o.status]}`}>{ORDER_LABEL[o.status]}</span>
+            <button onClick={onClose} aria-label="Close" className="rounded-full p-2 text-slate-600 hover:bg-slate-100"><X size={20} /></button></div>
+        </div>
+        <div className="mt-4 flex gap-4 rounded-2xl bg-slate-50 p-3">
+          <div className="grid h-24 w-24 shrink-0 place-items-center overflow-hidden rounded-xl ring-1 ring-slate-200" style={{ background: '#fff' }}>{o.image && <img src={o.image} alt="" className="h-full w-full object-contain" />}</div>
+          <div className="min-w-0"><p className="font-semibold leading-snug">{o.productName}</p>
+            <p className="mt-1 text-sm text-slate-600">{o.qty} × {rupees(o.unitPrice)}</p>
+            <p className="mt-1 text-lg font-bold">{rupees(o.total)}</p></div>
+        </div>
+        <dl className="mt-3 divide-y divide-slate-100">
+          {row('Customer', o.name)}
+          {row('Phone', <a href={`tel:+91${o.phone}`} className="font-semibold text-sky-700">{o.phone}</a>)}
+          {row('Delivery address', `${o.address} – ${o.pincode}`)}
+          {row('Payment', payLabel(o))}
+          {row('UTR / Ref', o.paymentRef)}
+          {row('Note', o.note)}
+        </dl>
+        <div className="mt-4 flex flex-wrap items-end gap-3 border-t border-slate-100 pt-4">
+          <div className="min-w-[10rem] flex-1"><label htmlFor={`vs-${o.id}`} className="mb-1 block text-xs font-semibold text-slate-600">Order status</label>{statusSel(o, 'vs')}</div>
+          {payBtn(o)}
+          <a href={`https://wa.me/91${o.phone}`} target="_blank" rel="noopener noreferrer" className={btnS}>WhatsApp customer</a>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 export function Orders({ notify }) {
-  const [rows, setRows] = useState(null), [q, setQ] = useState(''), [flt, setFlt] = useState('all')
+  const [rows, setRows] = useState(null), [q, setQ] = useState(''), [flt, setFlt] = useState('all'), [view, setView] = useState(null)
   const load = useCallback(() => api('/api/admin/orders').then(setRows).catch((e) => notify(e.message, true)), [notify])
   useEffect(() => { load() }, [load])
   async function update(o, patch, ok) {
@@ -62,6 +101,7 @@ export function Orders({ notify }) {
             <div className="mt-4 flex flex-wrap items-end gap-3 border-t border-slate-100 pt-3">
               <div className="min-w-[10rem] flex-1"><label htmlFor={`st-${o.id}`} className="mb-1 block text-xs font-semibold text-slate-600">Order status</label>
                 {statusSel(o, 'st')}</div>
+              <button className={btnS} onClick={() => setView(o.id)}><Eye size={16} aria-hidden="true" /> View</button>
               {payBtn(o)}
             </div>
           </li>
@@ -79,8 +119,9 @@ export function Orders({ notify }) {
         { h: 'Payment', cell: (o) => <div className="max-w-[12rem]"><p>{payLabel(o)}</p>{o.paymentRef && <p className="break-all text-xs text-slate-500">UTR: {o.paymentRef}</p>}</div> },
         { h: 'Total', cell: (o) => <span className="whitespace-nowrap font-bold text-slate-900">{rupees(o.total)}</span> },
         { h: 'Status', cell: (o) => statusSel(o, 'tst', 'min-h-[40px] w-44 px-3 py-1.5') },
-        { h: 'Actions', cls: 'text-right', cell: (o) => <div className="flex justify-end">{payBtn(o)}</div> },
+        { h: 'Actions', cls: 'text-right', cell: (o) => <div className="flex justify-end gap-2"><button className={btnS} onClick={() => setView(o.id)}><Eye size={16} aria-hidden="true" /> View</button>{payBtn(o)}</div> },
       ]} />}
+      {view && rows?.find((x) => x.id === view) && <OrderView o={rows.find((x) => x.id === view)} onClose={() => setView(null)} statusSel={statusSel} payBtn={payBtn} />}
     </section>
   )
 }
