@@ -40,3 +40,30 @@ export default function CustomerMenu() {
     </div>
   )
 }
+
+// Account links as plain rows of the mobile hamburger menu: exactly the same look as the other links.
+export function MobileAccountLinks({ onNavigate }) {
+  const user = useCustomer()
+  const [auth, setAuth] = useState(false)
+  if (user === undefined) return null
+  const row = 'block w-full py-3 text-left font-medium text-navy-800'
+  if (!user) return (
+    <li>
+      <button onClick={() => setAuth(true)} className={row}>Login</button>
+      {auth && <AuthModal onClose={() => { setAuth(false); onNavigate?.() }} />}
+    </li>
+  )
+  return (
+    <>
+      <li><a href="/orders" onClick={onNavigate} className={row}>My Orders</a></li>
+      <li><a href="/profile" onClick={onNavigate} className={row}>Profile</a></li>
+      <li><button onClick={async () => { onNavigate?.(); await customerLogout() }} className={row}>Logout</button></li>
+    </>
+  )
+}
+
+// Round profile button that replaces the hamburger icon on mobile once signed in.
+export function MobileAvatar() {
+  const user = useCustomer()
+  return <span className="grid h-9 w-9 place-items-center rounded-full bg-aqua-500 text-sm font-bold text-white" aria-hidden="true">{(user?.name || user?.phone || '?').trim()[0]?.toUpperCase()}</span>
+}

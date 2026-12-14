@@ -243,7 +243,7 @@ const ON_VERCEL = !!process.env.VERCEL // Vercel serves the built site itself
 if (PROD && !ON_VERCEL) {
   const dist = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'dist')
   app.use(express.static(dist, { maxAge: '1h' }))
-  app.get('*', (req, res) => res.sendFile(path.join(dist, 'index.html')))
+  app.use((req, res) => res.sendFile(path.join(dist, 'index.html')))
 }
 
 app.use((err, req, res, next) => { // eslint-disable-line no-unused-vars

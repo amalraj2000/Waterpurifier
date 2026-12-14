@@ -124,7 +124,7 @@ export function registerShop({ app, admin, db, wrap, clean, num, readCookie, SEC
     id: Number(o.id), productId: o.product_id == null ? null : Number(o.product_id), productName: o.product_name, image: o.product_image,
     unitPrice: Number(o.unit_price), qty: Number(o.qty), total: Number(o.total), name: o.name, phone: o.phone, address: o.address, pincode: o.pincode,
     paymentMethod: o.payment_method, paymentStatus: o.payment_status, paymentRef: o.payment_ref, status: o.status, createdAt: o.created_at,
-    ...(o.customer_name !== undefined ? { customerName: o.customer_name, customerPhone: o.customer_phone } : {}),
+    ...(o.customer_name !== undefined ? { customerId: Number(o.customer_id), customerName: o.customer_name, customerPhone: o.customer_phone } : {}),
   })
   app.get('/api/customer/orders', requireCustomer, wrap(async (req, res) => {
     const r = await db.execute({ sql: 'SELECT * FROM orders WHERE customer_id = ? ORDER BY id DESC', args: [req.customerId] })
@@ -140,7 +140,7 @@ export function registerShop({ app, admin, db, wrap, clean, num, readCookie, SEC
     if (!/^\d{6}$/.test(pincode)) return res.status(400).json({ error: 'Enter a 6-digit pincode' })
     if (!['cod', 'upi'].includes(method)) return res.status(400).json({ error: 'Choose a payment method' })
     const ref = clean(b.paymentRef, 40)
-    if (method === 'upi' && ref && !/^[A-Za-z0-9]{6,40}$/.test(ref)) return res.status(400).json({ error: 'Transaction / UTR number should be letters and digits only' })
+    if (method === 'upi' && !/^[A-Za-z0-9]{6,40}$/.test(ref)) return res.status(400).json({ error: ref ? 'Enter a valid transaction / UTR number (6 to 40 letters or digits)' : 'Enter the transaction / UTR number after paying, or choose Cash on Delivery' })
     const p = await db.execute({ sql: 'SELECT p.id, p.name, p.status, p.mrp, p.offer_price, (SELECT id FROM product_images WHERE product_id = p.id ORDER BY sort_order, id LIMIT 1) AS img FROM products p WHERE p.id = ?', args: [num(b.productId)] })
     const prod = p.rows[0]
     if (!prod || prod.status === 'draft') return res.status(404).json({ error: 'This product is not available' })

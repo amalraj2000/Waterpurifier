@@ -126,9 +126,56 @@ export function Orders({ notify }) {
   )
 }
 
+function CustomerView({ c, orders, onClose }) {
+  useEffect(() => {
+    const k = (e) => e.key === 'Escape' && onClose()
+    document.addEventListener('keydown', k)
+    return () => document.removeEventListener('keydown', k)
+  }, [onClose])
+  const mine = (orders || []).filter((o) => o.customerId === c.id)
+  const row = (k, v) => <div className="grid gap-0.5 py-2.5 sm:grid-cols-3"><dt className="text-sm font-semibold text-slate-500">{k}</dt><dd className="break-words text-slate-900 sm:col-span-2">{v || '—'}</dd></div>
+  return (
+    <div className="fixed inset-0 z-[80] grid place-items-end bg-slate-900/60 sm:place-items-center sm:p-4" onClick={onClose} role="dialog" aria-modal="true" aria-label={`Customer ${c.name || c.phone}`}>
+      <div className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-t-3xl p-5 shadow-2xl sm:rounded-3xl sm:p-7" style={{ background: '#fff', color: '#0f172a' }} onClick={(e) => e.stopPropagation()}>
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-3">
+            <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-sky-600 text-xl font-bold uppercase text-white">{(c.name || c.phone)[0]}</span>
+            <div className="min-w-0"><h3 className="truncate text-xl font-bold">{c.name || 'No name yet'}</h3><p className="text-sm text-slate-500">Customer #{c.id} · joined {fmtDate(c.createdAt)}</p></div>
+          </div>
+          <button onClick={onClose} aria-label="Close" className="rounded-full p-2 text-slate-600 hover:bg-slate-100"><X size={20} /></button>
+        </div>
+        <div className="mt-4 grid grid-cols-2 gap-3">
+          <div className="rounded-2xl bg-slate-50 p-3"><p className="text-2xl font-extrabold">{c.orders}</p><p className="text-sm text-slate-500">Orders</p></div>
+          <div className="rounded-2xl bg-slate-50 p-3"><p className="text-2xl font-extrabold">{rupees(c.spent)}</p><p className="text-sm text-slate-500">Total spent</p></div>
+        </div>
+        <dl className="mt-3 divide-y divide-slate-100">
+          {row('Mobile', <a href={`tel:+91${c.phone}`} className="font-semibold text-sky-700">+91 {c.phone}</a>)}
+          {row('Address', c.address)}
+        </dl>
+        <div className="mt-3 flex flex-wrap gap-2">
+          <a href={`tel:+91${c.phone}`} className={btnS}><Phone size={16} aria-hidden="true" /> Call</a>
+          <a href={`https://wa.me/91${c.phone}`} target="_blank" rel="noopener noreferrer" className={btnS}>WhatsApp</a>
+        </div>
+        <h4 className="mt-5 font-bold">Orders</h4>
+        {!orders && <p className="py-3 text-sm text-slate-500">Loading…</p>}
+        {orders && !mine.length && <p className="py-3 text-sm text-slate-500">No orders yet.</p>}
+        <ul className="mt-2 space-y-2">
+          {mine.map((o) => (
+            <li key={o.id} className="flex items-center gap-3 rounded-2xl border border-slate-200 p-3">
+              <div className="grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-lg ring-1 ring-slate-200" style={{ background: '#fff' }}>{o.image && <img src={o.image} alt="" className="h-full w-full object-contain" />}</div>
+              <div className="min-w-0 flex-1"><p className="line-clamp-1 font-semibold">{o.productName}</p><p className="text-xs text-slate-500">#{o.id} · {fmtDate(o.createdAt)} · {payLabel(o)}</p></div>
+              <div className="shrink-0 text-right"><p className="font-bold">{rupees(o.total)}</p><span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${ORDER_TONE[o.status]}`}>{ORDER_LABEL[o.status]}</span></div>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  )
+}
+
 export function Customers({ notify }) {
-  const [rows, setRows] = useState(null), [q, setQ] = useState('')
-  useEffect(() => { api('/api/admin/customers').then(setRows).catch((e) => notify(e.message, true)) }, [notify])
+  const [rows, setRows] = useState(null), [q, setQ] = useState(''), [orders, setOrders] = useState(null), [view, setView] = useState(null)
+  useEffect(() => { api('/api/admin/customers').then(setRows).catch((e) => notify(e.message, true)); api('/api/admin/orders').then(setOrders).catch(() => setOrders([])) }, [notify])
   const list = (rows || []).filter((c) => `${c.name} ${c.phone}`.toLowerCase().includes(q.trim().toLowerCase()))
   return (
     <section>
@@ -144,7 +191,8 @@ export function Customers({ notify }) {
               <div className="shrink-0 text-right"><p className="text-sm font-semibold text-slate-900">{c.orders} order{c.orders === 1 ? '' : 's'}</p><p className="text-xs text-slate-500">{rupees(c.spent)}</p></div>
             </div>
             {c.address && <p className="mt-2 text-sm text-slate-600">{c.address}</p>}
-            <p className="mt-2 text-xs text-slate-400">Joined {fmtDate(c.createdAt)}</p>
+            <div className="mt-3 flex items-center justify-between gap-2"><p className="text-xs text-slate-400">Joined {fmtDate(c.createdAt)}</p>
+              <button className={btnS} onClick={() => setView(c.id)}><Eye size={16} aria-hidden="true" /> View</button></div>
           </li>
         ))}
         {rows && !list.length && <li className="rounded-2xl bg-white p-8 text-center text-slate-500">No customers yet.</li>}
@@ -156,7 +204,9 @@ export function Customers({ notify }) {
         { h: 'Orders', cell: (c) => c.orders },
         { h: 'Total spent', cell: (c) => <span className="whitespace-nowrap">{rupees(c.spent)}</span> },
         { h: 'Joined', cell: (c) => <span className="whitespace-nowrap text-slate-500">{fmtDate(c.createdAt)}</span> },
+        { h: 'Actions', cls: 'text-right', cell: (c) => <div className="flex justify-end"><button className={btnS} onClick={() => setView(c.id)}><Eye size={16} aria-hidden="true" /> View</button></div> },
       ]} />}
+      {view && rows?.find((x) => x.id === view) && <CustomerView c={rows.find((x) => x.id === view)} orders={orders} onClose={() => setView(null)} />}
     </section>
   )
 }

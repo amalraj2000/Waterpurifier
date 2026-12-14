@@ -4,7 +4,8 @@ import { site } from '../config/site'
 import { telLink } from '../lib/whatsapp'
 import { btn } from './styles'
 import ThemeToggle from './ThemeToggle'
-import CustomerMenu from './CustomerMenu'
+import CustomerMenu, { MobileAccountLinks, MobileAvatar } from './CustomerMenu'
+import { useCustomer } from '../lib/customer'
 
 // On other pages (product, orders…) the section links must point back to the home page.
 const pre = () => (window.location.pathname === import.meta.env.BASE_URL ? '' : import.meta.env.BASE_URL)
@@ -37,6 +38,7 @@ export function Logo({ light = false }) {
 
 export default function Navbar() {
   const [open, setOpen] = useState(false)
+  const customer = useCustomer()
   const [scrolled, setScrolled] = useState(false)
   useEffect(() => {
     const on = () => setScrolled(window.scrollY > 20)
@@ -53,11 +55,11 @@ export default function Navbar() {
         <div className="flex items-center gap-3">
           <ThemeToggle />
           <a href={telLink()} className="hidden items-center gap-2 text-sm font-semibold text-navy-900 hover:text-aqua-500 xl:inline-flex"><Phone size={16} aria-hidden="true" />{site.phone}</a>
-          <CustomerMenu />
+          <div className="hidden lg:block"><CustomerMenu /></div>
           <a href={`${pre()}#booking`} className={`${btn.base} ${btn.primary} hidden whitespace-nowrap lg:inline-flex`}>Book a Service</a>
           <button className="rounded-lg p-2 text-navy-900 lg:hidden" onClick={() => setOpen(!open)}
-            aria-expanded={open} aria-controls="mobile-menu" aria-label={open ? 'Close menu' : 'Open menu'}>
-            {open ? <X /> : <Menu />}
+            aria-expanded={open} aria-controls="mobile-menu" aria-label={open ? 'Close menu' : customer ? 'Open menu and account' : 'Open menu'}>
+            {open ? <X /> : customer ? <MobileAvatar /> : <Menu />}
           </button>
         </div>
       </nav>
@@ -67,6 +69,7 @@ export default function Navbar() {
             {links.map(([l, h]) => (
               <li key={h}><a href={href(h)} onClick={() => setOpen(false)} className="block py-3 font-medium text-navy-800">{l}</a></li>
             ))}
+            <MobileAccountLinks onNavigate={() => setOpen(false)} />
           </ul>
           <a href={`${pre()}#booking`} onClick={() => setOpen(false)} className={`${btn.base} ${btn.primary} w-full`}>Book a Service</a>
         </div>

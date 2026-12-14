@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ArrowLeft, Banknote, Check, Copy, Smartphone, Package, MessageCircle } from 'lucide-react'
+import { ArrowLeft, Info, X, Banknote, Check, Copy, Smartphone, Package, MessageCircle } from 'lucide-react'
 import { api } from '../lib/api'
 import { priceInfo, rupees } from '../lib/price'
 import { useCustomer, customerLogout } from '../lib/customer'
@@ -40,7 +40,32 @@ function Summary({ product, qty, setQty }) {
   )
 }
 
-function UpiBox({ pay, total, ref_, setRef }) {
+const UTR_HELP = [
+  ['Google Pay', 'Open Google Pay → tap the payment in your history → see "UPI transaction ID" (12 digits).'],
+  ['PhonePe', 'Open PhonePe → History → tap the payment → see "UTR" or "Transaction ID".'],
+  ['Paytm', 'Open Paytm → Balance & History → tap the payment → "View Details" → see "UPI Reference No." / UTR.'],
+  ['BHIM / bank app', 'Open the app → Transaction history → tap the payment → look for "UPI Ref No." or "UTR".'],
+]
+
+function UtrHelp() {
+  const [open, setOpen] = useState(false)
+  return (
+    <>
+      <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} aria-label="How to find the UTR number"
+        className="inline-grid h-6 w-6 place-items-center rounded-full bg-aqua-500 text-white hover:bg-aqua-400"><Info size={14} aria-hidden="true" /></button>
+      {open && (
+        <div className="w-full rounded-xl p-3 text-sm text-navy-900 shadow-sm ring-1 ring-navy-900/10" style={{ background: '#fff' }}>
+          <div className="mb-1 flex items-center justify-between"><p className="font-bold">Where to find the UTR number</p>
+            <button type="button" onClick={() => setOpen(false)} aria-label="Close help" className="rounded-full p-1 hover:bg-navy-900/5"><X size={16} /></button></div>
+          <p className="mb-2 text-xs text-navy-700">It is a 12-digit number (sometimes with letters) shown after a successful payment.</p>
+          <ul className="space-y-2">{UTR_HELP.map(([a, t]) => <li key={a}><strong>{a}:</strong> {t}</li>)}</ul>
+        </div>
+      )}
+    </>
+  )
+}
+
+function UpiBox({ pay, total, ref_, setRef, bad }) {
   const [copied, setCopied] = useState(false)
   const link = `upi://pay?pa=${encodeURIComponent(pay.upiId)}&pn=${encodeURIComponent(pay.upiName || site.name)}&am=${total}&cu=INR&tn=${encodeURIComponent('Order payment')}`
   const copy = async () => { try { await navigator.clipboard.writeText(pay.upiId); setCopied(true); setTimeout(() => setCopied(false), 1800) } catch { /* ignore */ } }
@@ -54,8 +79,9 @@ function UpiBox({ pay, total, ref_, setRef }) {
       {pay.upiName && <p className="mt-1 text-xs text-navy-700">Name: {pay.upiName}</p>}
       {pay.qr && <img src={pay.qr} alt="UPI QR code" className="mt-3 h-48 w-48 rounded-xl bg-white object-contain p-2" />}
       <a href={link} className={`${btn.base} ${btn.dark} mt-3 w-full sm:hidden`}><Smartphone size={18} aria-hidden="true" /> Open UPI app</a>
-      <label htmlFor="co-ref" className="mt-4 block text-sm font-semibold text-navy-900">Transaction / UTR number <span className="font-normal text-navy-700">(after paying)</span></label>
-      <input id="co-ref" className={`${field} mt-1`} value={ref_} onChange={(e) => setRef(e.target.value.trim())} maxLength={40} placeholder="e.g. 412345678901" />
+      <div className="mt-4 flex flex-wrap items-center gap-2"><label htmlFor="co-ref" className="block text-sm font-semibold text-navy-900">Transaction / UTR number <span className="text-red-600" aria-hidden="true">*</span> <span className="font-normal text-navy-700">(required, after paying)</span></label><UtrHelp /></div>
+      <input id="co-ref" inputMode="text" autoComplete="off" className={`${field} mt-1 ${bad ? '!border-red-500 ring-2 ring-red-300' : ''}`} value={ref_} onChange={(e) => setRef(e.target.value.replace(/[^A-Za-z0-9]/g, ''))} maxLength={40} placeholder="e.g. 412345678901 (12-digit UTR)" aria-required="true" />
+      <p className="mt-1 text-xs text-navy-700">You can find it in your UPI app under the payment details. Without it, the order cannot be placed with online payment; you can choose Cash on Delivery instead.</p>
     </div>
   )
 }
@@ -109,7 +135,7 @@ export default function Checkout({ id }) {
   async function submit(e) {
     e.preventDefault(); setErr('')
     // Tapping the bottom button with something missing jumps to that field.
-    const missing = [['co-name', f.name.trim().length >= 2, 'Please enter your name'], ['co-addr', f.address.trim().length >= 10, 'Please enter your full delivery address'], ['co-pin', /^\d{6}$/.test(f.pincode.trim()), 'Enter a 6-digit pincode']].find((x) => !x[1])
+    const missing = [['co-name', f.name.trim().length >= 2, 'Please enter your name'], ['co-addr', f.address.trim().length >= 10, 'Please enter your full delivery address'], ['co-pin', /^\d{6}$/.test(f.pincode.trim()), 'Enter a 6-digit pincode'], ...(method === 'upi' ? [['co-ref', /^[A-Za-z0-9]{6,40}$/.test(ref_), 'Enter the transaction / UTR number after paying, or choose Cash on Delivery']] : [])].find((x) => !x[1])
     if (missing) {
       setBad(missing[0]); setErr(missing[2])
       const el = document.getElementById(missing[0]); el?.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(() => el?.focus({ preventScroll: true }), 350)
@@ -166,7 +192,7 @@ export default function Checkout({ id }) {
                     {radio('cod', Banknote, 'Cash on delivery', 'Pay in cash when the product reaches you.')}
                     {radio('upi', Smartphone, 'Online payment (UPI)', upiOn ? 'Pay by UPI ID or QR code.' : 'Not available right now.', !upiOn)}
                   </div>
-                  {method === 'upi' && upiOn && <UpiBox pay={pay} total={total} ref_={ref_} setRef={setRef} />}
+                  {method === 'upi' && upiOn && <UpiBox pay={pay} total={total} ref_={ref_} setRef={setRef} bad={bad === 'co-ref'} />}
                 </section>
                 {err && <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm font-medium text-red-800">{err}</p>}
                 {/* phones: the order button stays pinned to the bottom of the screen */}
