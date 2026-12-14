@@ -9,6 +9,7 @@ import { btn, field } from './styles'
 import PageShell from './PageShell'
 import AuthPanel from './AuthPanel'
 import { NotAvailable } from './ProductPage'
+import OrderLoader from './OrderLoader'
 import { useProduct } from '../lib/useProduct'
 
 function Summary({ product, qty, setQty }) {
@@ -65,12 +66,22 @@ export default function Checkout({ id }) {
   const [pay, setPay] = useState(null)
   const [f, setF] = useState({ name: '', phone: '', address: '', pincode: '' })
   const [qty, setQty] = useState(1), [method, setMethod] = useState('cod'), [ref_, setRef] = useState('')
-  const [err, setErr] = useState(''), [busy, setBusy] = useState(false), [done, setDone] = useState(null), [welcome, setWelcome] = useState('')
+  const [err, setErr] = useState(''), [busy, setBusy] = useState(false), [done, setDone] = useState(null), [welcome, setWelcome] = useState(''), [stage, setStage] = useState(null), [bad, setBad] = useState('')
   useEffect(() => { api('/api/payment').then(setPay).catch(() => setPay({ upiId: '' })) }, [])
   useEffect(() => {
     if (user) setF({ name: user.name || '', phone: user.phone, address: user.address || '', pincode: user.address?.match(/\b\d{6}\b/)?.[0] ?? '' })
   }, [user])
-  const set = (k) => (e) => setF({ ...f, [k]: e.target.value })
+  const set = (k) => (e) => { setBad(''); setErr(''); setF({ ...f, [k]: e.target.value }) }
+
+  const overlay = stage && (
+    <div className="modal-fade fixed inset-0 z-[90] grid place-items-center bg-navy-950/80 p-6" role="alertdialog" aria-live="assertive" aria-label={stage === 'tick' ? 'Order confirmed' : 'Placing your order'}>
+      <div className="modal-pop flex w-full max-w-xs flex-col items-center rounded-3xl bg-white p-8 text-center shadow-2xl">
+        <OrderLoader done={stage === 'tick'} />
+        <p className="mt-4 text-xl font-extrabold text-navy-900">{stage === 'tick' ? 'Order confirmed!' : 'Placing your order…'}</p>
+        <p className="mt-1 text-sm text-navy-700">{stage === 'tick' ? 'Thank you for your order.' : 'Please wait a moment.'}</p>
+      </div>
+    </div>
+  )
 
   if (!product) return <PageShell title="Checkout">{loading ? <p className="py-20 text-center text-navy-700">Loading…</p> : <NotAvailable />}</PageShell>
   const unit = product.offerPrice ?? product.mrp ?? 0, total = unit * qty
@@ -79,8 +90,9 @@ export default function Checkout({ id }) {
   if (done) {
     return (
       <PageShell title="Order placed">
+        {overlay}
         <div className="mx-auto max-w-xl rounded-3xl bg-white p-8 text-center shadow-sm">
-          <span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-green-100 text-green-700"><Check size={34} /></span>
+          <OrderLoader done className="mx-auto h-20 w-20" />
           <h1 className="mt-4 text-2xl font-extrabold text-navy-900">Thank you! Order placed</h1>
           <p className="mt-1 text-navy-700">Order number <strong>#{done.id}</strong> · {rupees(done.total)}</p>
           <p className="mt-3 text-sm text-navy-700">{method === 'upi' ? 'We will verify your payment and confirm the order shortly.' : 'Please keep the amount ready. You pay when the product is delivered.'}</p>
@@ -95,11 +107,21 @@ export default function Checkout({ id }) {
   }
 
   async function submit(e) {
-    e.preventDefault(); setErr(''); setBusy(true)
+    e.preventDefault(); setErr('')
+    // Tapping the bottom button with something missing jumps to that field.
+    const missing = [['co-name', f.name.trim().length >= 2, 'Please enter your name'], ['co-addr', f.address.trim().length >= 10, 'Please enter your full delivery address'], ['co-pin', /^\d{6}$/.test(f.pincode.trim()), 'Enter a 6-digit pincode']].find((x) => !x[1])
+    if (missing) {
+      setBad(missing[0]); setErr(missing[2])
+      const el = document.getElementById(missing[0]); el?.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(() => el?.focus({ preventScroll: true }), 350)
+      return
+    }
+    setBad(''); setBusy(true); setStage('loading')
+    const wait = (ms) => new Promise((res) => setTimeout(res, ms))
     try {
-      const r = await api('/api/customer/orders', { method: 'POST', body: { productId: product.id, qty, ...f, paymentMethod: method, paymentRef: method === 'upi' ? ref_ : '' } })
-      setDone(r)
-    } catch (x) { setErr(x.message) } finally { setBusy(false) }
+      const [r] = await Promise.all([api('/api/customer/orders', { method: 'POST', body: { productId: product.id, qty, ...f, paymentMethod: method, paymentRef: method === 'upi' ? ref_ : '' } }), wait(900)])
+      setDone(r); setStage('tick')
+      await wait(1700)
+    } catch (x) { setErr(x.message) } finally { setStage(null); setBusy(false) }
   }
   const upiOn = !!pay?.upiId
   const radio = (k, icon, title, sub, disabled) => {
@@ -113,7 +135,8 @@ export default function Checkout({ id }) {
   }
 
   return (
-    <PageShell title="Checkout">
+    <PageShell title="Checkout" pad>
+      {overlay}
       <a href={`/product/${product.id}`} className="mb-4 inline-flex min-h-[44px] items-center gap-2 text-sm font-semibold text-navy-800 hover:text-aqua-500"><ArrowLeft size={18} aria-hidden="true" /> Back to product</a>
       <h1 className="mb-5 text-2xl font-extrabold text-navy-900 sm:text-3xl">Checkout</h1>
       <div className="grid gap-6 lg:grid-cols-[1fr_22rem]">
@@ -131,10 +154,10 @@ export default function Checkout({ id }) {
                   <h2 className="mb-1 text-lg font-extrabold text-navy-900">Delivery address</h2>
                   <p className="mb-4 flex flex-wrap items-center gap-x-2 text-sm text-navy-700">{welcome && <span className="font-semibold text-green-700">{welcome}</span>}<span>Ordering with +91 {user.phone}. <button type="button" onClick={() => customerLogout()} className="font-semibold text-navy-900 underline">Change number</button></span></p>
                   <div className="grid gap-4 sm:grid-cols-2">
-                    <div><label htmlFor="co-name" className="mb-1 block text-sm font-semibold text-navy-900">Full name</label><input id="co-name" autoComplete="name" className={field} value={f.name} onChange={set('name')} required /></div>
+                    <div><label htmlFor="co-name" className="mb-1 block text-sm font-semibold text-navy-900">Full name</label><input id="co-name" autoComplete="name" className={`${field} ${bad === 'co-name' ? '!border-red-500 ring-2 ring-red-300' : ''}`} value={f.name} onChange={set('name')} required /></div>
                     <div><label htmlFor="co-phone" className="mb-1 block text-sm font-semibold text-navy-900">Mobile number</label><input id="co-phone" type="tel" className={`${field} opacity-70`} value={f.phone} readOnly /></div>
-                    <div className="sm:col-span-2"><label htmlFor="co-addr" className="mb-1 block text-sm font-semibold text-navy-900">Address (house, street, area, landmark)</label><textarea id="co-addr" rows={3} autoComplete="street-address" className={field} value={f.address} onChange={set('address')} required /></div>
-                    <div><label htmlFor="co-pin" className="mb-1 block text-sm font-semibold text-navy-900">Pincode</label><input id="co-pin" inputMode="numeric" autoComplete="postal-code" maxLength={6} className={field} value={f.pincode} onChange={set('pincode')} required /></div>
+                    <div className="sm:col-span-2"><label htmlFor="co-addr" className="mb-1 block text-sm font-semibold text-navy-900">Address (house, street, area, landmark)</label><textarea id="co-addr" rows={3} autoComplete="street-address" className={`${field} ${bad === 'co-addr' ? '!border-red-500 ring-2 ring-red-300' : ''}`} value={f.address} onChange={set('address')} required /></div>
+                    <div><label htmlFor="co-pin" className="mb-1 block text-sm font-semibold text-navy-900">Pincode</label><input id="co-pin" inputMode="numeric" autoComplete="postal-code" maxLength={6} className={`${field} ${bad === 'co-pin' ? '!border-red-500 ring-2 ring-red-300' : ''}`} value={f.pincode} onChange={set('pincode')} required /></div>
                   </div>
                 </section>
                 <section className="rounded-3xl bg-white p-5 shadow-sm sm:p-6">
@@ -146,7 +169,10 @@ export default function Checkout({ id }) {
                   {method === 'upi' && upiOn && <UpiBox pay={pay} total={total} ref_={ref_} setRef={setRef} />}
                 </section>
                 {err && <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm font-medium text-red-800">{err}</p>}
-                <button disabled={busy} className={`${btn.base} ${btn.primary} min-h-[46px] w-full text-sm sm:min-h-[52px] sm:text-base disabled:opacity-60`}>{busy ? 'Placing order…' : `Place order · ${rupees(total)}`}</button>
+                {/* phones: the order button stays pinned to the bottom of the screen */}
+                <div className="fixed inset-x-0 bottom-0 z-40 border-t border-navy-900/10 bg-white p-3 shadow-[0_-8px_20px_rgba(7,29,63,.12)] lg:static lg:border-0 lg:bg-transparent lg:p-0 lg:shadow-none" style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}>
+                  <button disabled={busy} className={`${btn.base} ${btn.primary} min-h-[48px] w-full text-sm disabled:opacity-60 sm:text-base lg:min-h-[52px]`}>{busy ? 'Placing order…' : `Place order · ${rupees(total)}`}</button>
+                </div>
               </form>
             )}
         </div>

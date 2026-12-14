@@ -26,7 +26,7 @@ export default function ProductPage({ id }) {
   const pr = priceInfo(product), out = product.status === 'out_of_stock'
   const buyable = !out && (pr.kind === 'offer' || pr.kind === 'mrp')
   return (
-    <PageShell title={product.name}>
+    <PageShell title={product.name} pad>
       <a href="/#products" className="mb-4 inline-flex min-h-[44px] items-center gap-2 text-sm font-semibold text-navy-800 hover:text-aqua-500"><ArrowLeft size={18} aria-hidden="true" /> All products</a>
       <div className="grid gap-6 lg:grid-cols-2 lg:gap-10">
         <div className="self-start overflow-hidden rounded-3xl lg:sticky lg:top-24"><Gallery product={product} /></div>
@@ -47,7 +47,7 @@ export default function ProductPage({ id }) {
             </div>
             {pr.saving && <p className="mt-1 text-sm font-semibold text-green-300">You save {pr.saving}</p>}
           </div>
-          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+          <div className="mt-4 hidden gap-3 lg:grid lg:grid-cols-2">
             {buyable
               ? <a href={`/checkout/${product.id}`} className={`${btn.base} ${btn.primary} min-h-[46px] text-sm sm:min-h-[52px] sm:text-base`}><ShoppingCart size={20} aria-hidden="true" /> Buy Now</a>
               : <span className={`${btn.base} min-h-[46px] cursor-not-allowed sm:min-h-[52px] bg-navy-900/10 text-navy-700`}>{out ? 'Out of stock' : 'Price on request'}</span>}
@@ -66,6 +66,15 @@ export default function ProductPage({ id }) {
             )}
             <DetailsBody product={product} tab={tab} />
           </section>
+        </div>
+      </div>
+      {/* phones/tablets: Buy Now + WhatsApp stay pinned to the bottom */}
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-navy-900/10 bg-white p-3 shadow-[0_-8px_20px_rgba(7,29,63,.12)] lg:hidden" style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}>
+        <div className="mx-auto grid max-w-xl grid-cols-2 gap-2">
+          {buyable
+            ? <a href={`/checkout/${product.id}`} className={`${btn.base} ${btn.primary}`}><ShoppingCart size={18} aria-hidden="true" /> Buy Now</a>
+            : <span className={`${btn.base} cursor-not-allowed bg-navy-900/10 text-navy-700`}>{out ? 'Out of stock' : 'Price on request'}</span>}
+          <a href={whatsappLink(productMessage(product.name))} target="_blank" rel="noopener noreferrer" className={`${btn.base} ${btn.whatsapp}`}><MessageCircle size={18} aria-hidden="true" /> Enquire</a>
         </div>
       </div>
     </PageShell>

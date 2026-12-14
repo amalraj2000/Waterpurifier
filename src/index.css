@@ -230,3 +230,14 @@ body { transition: background-color .4s ease, color .4s ease; }
 .ap-ring { animation: apRing 4s ease-out infinite; }
 .ap-uv { animation: apUv 1.8s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .ap * { animation: none !important; } .ap-fill { transform: scaleY(.9); } .ap-tds-b { opacity: 1; } .ap-tds-a, .ap-bubble, .ap-drop, .ap-ring { opacity: 0; } }
+
+/* ---- Order confirmation: round loader -> tick ---- */
+@keyframes ocSpin { to { transform: rotate(360deg) } }
+@keyframes ocDraw { from { stroke-dashoffset: 1 } to { stroke-dashoffset: 0 } }
+@keyframes ocFill { from { fill-opacity: 0 } to { fill-opacity: 1 } }
+@keyframes ocPop { 0% { transform: scale(1) } 55% { transform: scale(1.1) } 100% { transform: scale(1) } }
+.oc-spin { transform-origin: 60px 60px; animation: ocSpin .9s linear infinite; }
+.oc-ring { stroke-dasharray: 1; stroke-dashoffset: 1; fill-opacity: 0; transform: rotate(-90deg); transform-origin: 60px 60px; animation: ocDraw .6s ease-out forwards, ocFill .35s .5s ease-out forwards; }
+.oc-tick { stroke-dasharray: 1; stroke-dashoffset: 1; animation: ocDraw .5s .6s ease-out forwards; }
+.oc-pop { animation: ocPop .5s .55s ease-out; }
+@media (prefers-reduced-motion: reduce) { .oc-ring { stroke-dashoffset: 0; fill-opacity: 1; } .oc-tick { stroke-dashoffset: 0; } .oc-spin, .oc-pop { animation: none; } }
