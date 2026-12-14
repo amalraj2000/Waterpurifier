@@ -96,16 +96,17 @@ export function Contact() {
                   <div><p className="text-sm font-semibold text-navy-800">{k}</p><p className="text-navy-700">{v}</p></div></li>
               ))}
             </ul>
-            <div className="mt-5 grid grid-cols-4 gap-2 sm:grid-cols-2 sm:gap-3">
+            <div className="mt-5 grid grid-cols-4 gap-2.5 sm:grid-cols-2 sm:gap-3">
               {[
-                [telLink(), 'dark', Phone, 'Call Now', 'Call'],
-                [whatsappLink('Hello, I would like to know more about your water purifier products and services.'), 'whatsapp', MessageCircle, 'WhatsApp Us', 'WhatsApp', true],
-                [mapsHref, 'outline', Navigation, 'Get Directions', 'Directions', true],
-                ['#booking', 'primary', Send, 'Send an Enquiry', 'Enquiry'],
-              ].map(([h, v, I, full, short, ext]) => (
+                [telLink(), 'Call Now', 'Call', Phone, 'bg-navy-900 text-white', 'bg-white/15'],
+                [whatsappLink('Hello, I would like to know more about your water purifier products and services.'), 'WhatsApp Us', 'WhatsApp', MessageCircle, 'bg-[#128c4a] text-white', 'bg-white/20', true],
+                [mapsHref, 'Get Directions', 'Directions', Navigation, 'bg-white text-navy-900 ring-1 ring-navy-900/10', 'bg-aqua-100 text-aqua-500', true],
+                ['#booking', 'Send an Enquiry', 'Enquiry', Send, 'bg-aqua-500 text-white shadow-lg shadow-aqua-500/30', 'bg-white/25'],
+              ].map(([h, full, short, I, tone, chip, ext]) => (
                 <a key={full} href={h} aria-label={full} {...(ext ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-                  className={`${btn.base} ${btn[v]} !flex-col !gap-1 !px-1 !py-2.5 !text-[11px] sm:!flex-row sm:!gap-2 sm:!px-5 sm:!py-3 sm:!text-sm`}>
-                  <I size={18} aria-hidden="true" /><span className="sm:hidden">{short}</span><span className="hidden sm:inline">{full}</span>
+                  className={`btn-lift flex flex-col items-center gap-1.5 rounded-2xl px-1 py-3 text-[11px] font-bold shadow-sm sm:flex-row sm:justify-center sm:gap-2 sm:rounded-full sm:px-5 sm:py-3 sm:text-sm sm:font-semibold ${tone}`}>
+                  <span className={`grid h-9 w-9 place-items-center rounded-full sm:h-auto sm:w-auto sm:bg-transparent ${chip}`}><I size={18} aria-hidden="true" /></span>
+                  <span className="sm:hidden">{short}</span><span className="hidden sm:inline">{full}</span>
                 </a>
               ))}
             </div>
