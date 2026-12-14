@@ -40,14 +40,18 @@ export default function BookingForm({ service, setService }) {
 
   const waText = () => serviceMessage({
     name: current.name || undefined, location: current.city || undefined, service: current.service || undefined,
-  }) + (current.problem ? ` Details: ${current.problem}` : '') + (current.brand ? ` Brand: ${current.brand}.` : '') + (current.date ? ` Preferred date: ${current.date}.` : '')
+  }) + (current.phone ? ` Phone: ${current.phone}.` : '') + (current.address ? ` Address: ${current.address}.` : '') + (current.problem ? ` Details: ${current.problem}` : '') + (current.brand ? ` Brand: ${current.brand}.` : '') + (current.date ? ` Preferred date: ${current.date}.` : '')
 
   async function submit(e) {
     e.preventDefault()
     const errs = validate(current)
     setErrors(errs)
     if (Object.keys(errs).length) { setStatus({ type: 'error', msg: 'Please fix the highlighted fields and try again.' }); return }
-    if (!site.formEndpoint) { setStatus({ type: 'whatsapp' }); return }
+    if (!site.formEndpoint) {
+      const w = window.open(whatsappLink(waText()), '_blank', 'noopener,noreferrer')
+      setStatus({ type: 'whatsapp', blocked: !w })
+      return
+    }
     setStatus({ type: 'sending' })
     try {
       const res = await fetch(site.formEndpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(current) })
@@ -114,8 +118,8 @@ export default function BookingForm({ service, setService }) {
               )}
               {status.type === 'whatsapp' && (
                 <div className="rounded-xl bg-aqua-50 p-4 text-sm text-navy-900">
-                  <p>Your request has <strong>not been sent yet</strong>. Online submission isn't set up, so please send it via WhatsApp. You can review the message before sending.</p>
-                  <a href={whatsappLink(waText())} target="_blank" rel="noopener noreferrer" className={`${btn.base} ${btn.whatsapp} mt-3`}><MessageCircle size={16} aria-hidden="true" /> Continue on WhatsApp</a>
+                  <p>{status.blocked ? 'Your browser blocked WhatsApp from opening. ' : 'WhatsApp is opening with your details. '}Your request is <strong>sent only after you press Send in WhatsApp</strong>.</p>
+                  <a href={whatsappLink(waText())} target="_blank" rel="noopener noreferrer" className={`${btn.base} ${btn.whatsapp} mt-3`}><MessageCircle size={16} aria-hidden="true" /> Open WhatsApp again</a>
                 </div>
               )}
             </div>

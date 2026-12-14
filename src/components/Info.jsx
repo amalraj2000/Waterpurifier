@@ -41,7 +41,6 @@ export function Testimonials() {
       <div className="mx-auto max-w-3xl px-4 sm:px-6">
         <SectionHeading eyebrow="Customer Reviews" title="What our customers say." />
         <figure key={i} className="anim-slide-in rounded-3xl bg-white p-8 text-center shadow-xl" aria-live="polite">
-          {t.isSample && <p className="mb-3 inline-block rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-900">Sample placeholder, not a real review</p>}
           {t.rating && <div className="mb-3 flex justify-center gap-1" role="img" aria-label={`${t.rating} out of 5 stars`}>
             {[1, 2, 3, 4, 5].map((s) => <Star key={s} size={20} className={s <= t.rating ? 'fill-amber-400 text-amber-400' : 'text-navy-900/20'} />)}</div>}
           <blockquote className="text-lg text-navy-800">“{t.text}”</blockquote>
@@ -97,11 +96,18 @@ export function Contact() {
                   <div><p className="text-sm font-semibold text-navy-800">{k}</p><p className="text-navy-700">{v}</p></div></li>
               ))}
             </ul>
-            <div className="mt-5 grid gap-3 sm:grid-cols-2">
-              <a href={telLink()} className={`${btn.base} ${btn.dark}`}><Phone size={16} aria-hidden="true" /> Call Now</a>
-              <a href={whatsappLink('Hello, I would like to know more about your water purifier products and services.')} target="_blank" rel="noopener noreferrer" className={`${btn.base} ${btn.whatsapp}`}><MessageCircle size={16} aria-hidden="true" /> WhatsApp Us</a>
-              <a href={mapsHref} target="_blank" rel="noopener noreferrer" className={`${btn.base} ${btn.outline}`}><Navigation size={16} aria-hidden="true" /> Get Directions</a>
-              <a href="#booking" className={`${btn.base} ${btn.primary}`}><Send size={16} aria-hidden="true" /> Send an Enquiry</a>
+            <div className="mt-5 grid grid-cols-4 gap-2 sm:grid-cols-2 sm:gap-3">
+              {[
+                [telLink(), 'dark', Phone, 'Call Now', 'Call'],
+                [whatsappLink('Hello, I would like to know more about your water purifier products and services.'), 'whatsapp', MessageCircle, 'WhatsApp Us', 'WhatsApp', true],
+                [mapsHref, 'outline', Navigation, 'Get Directions', 'Directions', true],
+                ['#booking', 'primary', Send, 'Send an Enquiry', 'Enquiry'],
+              ].map(([h, v, I, full, short, ext]) => (
+                <a key={full} href={h} aria-label={full} {...(ext ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                  className={`${btn.base} ${btn[v]} !flex-col !gap-1 !px-1 !py-2.5 !text-[11px] sm:!flex-row sm:!gap-2 sm:!px-5 sm:!py-3 sm:!text-sm`}>
+                  <I size={18} aria-hidden="true" /><span className="sm:hidden">{short}</span><span className="hidden sm:inline">{full}</span>
+                </a>
+              ))}
             </div>
           </Reveal>
           <Reveal>
@@ -132,10 +138,10 @@ export function Footer() {
               : <span key={label} title={`${label} link not set`} className="rounded-full bg-white/5 p-2 opacity-50"><I size={18} aria-label={`${label} (not set)`} /></span>)}
           </div></div>
         <div><h3 className={col}>Quick Links</h3><ul className="space-y-2 text-sm">
-          {[['Home', '#home'], ['Water Purifiers', '#products'], ['Our Services', '#services'], ['About Us', '#about'], ['Customer Reviews', '#reviews'], ['Contact', '#contact']].map(([l, h]) => <li key={h}><a className={a} href={h}>{l}</a></li>)}</ul></div>
+          {[['Home', '/'], ['Water Purifiers', '/#products'], ['Our Services', '/services'], ['About Us', '/about'], ['Customer Reviews', '/#reviews'], ['FAQ', '/faq'], ['Contact', '/contact']].map(([l, h]) => <li key={h}><a className={a} href={h}>{l}</a></li>)}</ul></div>
         <div><h3 className={col}>Products & Services</h3><ul className="space-y-2 text-sm">
-          {['Domestic Water Purifiers', 'Commercial & Industrial Systems', 'RO Plants', 'Water Dispensers'].map((n) => <li key={n}><a className={a} href="#products">{n}</a></li>)}
-          {services.slice(0, 3).map((s) => <li key={s.id}><a className={a} href="#services">{s.title}</a></li>)}</ul></div>
+          {['Domestic Water Purifiers', 'Commercial & Industrial Systems', 'RO Plants', 'Water Dispensers'].map((n) => <li key={n}><a className={a} href="/#products">{n}</a></li>)}
+          {services.slice(0, 3).map((s) => <li key={s.id}><a className={a} href="/services">{s.title}</a></li>)}</ul></div>
         <div><h3 className={col}>Contact</h3><ul className="space-y-2 text-sm text-aqua-100/80">
           <li>{[site.phone, site.phone2].filter(Boolean).join(' · ')}</li><li>{site.email}</li><li>{site.address}</li><li>{site.hours}</li></ul></div>
       </div>

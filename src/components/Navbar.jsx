@@ -9,10 +9,12 @@ import CustomerMenu from './CustomerMenu'
 // On other pages (product, orders…) the section links must point back to the home page.
 const pre = () => (window.location.pathname === import.meta.env.BASE_URL ? '' : import.meta.env.BASE_URL)
 
+// Hash links scroll on the home page; the rest are separate pages.
 const links = [
-  ['Home', '#home'], ['Water Purifiers', '#products'], ['Our Services', '#services'],
-  ['About Us', '#about'], ['Customer Reviews', '#reviews'], ['Contact', '#contact'],
+  ['Home', '#home'], ['Water Purifiers', '#products'], ['Our Services', 'services'],
+  ['About Us', 'about'], ['FAQ', 'faq'], ['Contact', 'contact'],
 ]
+const href = (h) => (h.startsWith('#') ? pre() + h : import.meta.env.BASE_URL + h)
 
 export function Logo({ light = false }) {
   if (site.logoUrl) {
@@ -46,7 +48,7 @@ export default function Navbar() {
       <nav className={`mx-auto flex max-w-7xl items-center justify-between px-4 transition-all duration-300 sm:px-6 ${scrolled ? 'py-2' : 'py-3.5'}`} aria-label="Primary">
         <Logo />
         <ul className="hidden items-center gap-6 text-sm font-medium text-navy-800 lg:flex">
-          {links.map(([l, h]) => <li key={h}><a href={pre() + h} className="relative py-1 transition-colors hover:text-aqua-500 after:absolute after:inset-x-0 after:-bottom-0.5 after:h-0.5 after:origin-left after:scale-x-0 after:bg-aqua-500 after:transition-transform hover:after:scale-x-100">{l}</a></li>)}
+          {links.map(([l, h]) => <li key={h}><a href={href(h)} className="relative py-1 transition-colors hover:text-aqua-500 after:absolute after:inset-x-0 after:-bottom-0.5 after:h-0.5 after:origin-left after:scale-x-0 after:bg-aqua-500 after:transition-transform hover:after:scale-x-100">{l}</a></li>)}
         </ul>
         <div className="flex items-center gap-3">
           <ThemeToggle />
@@ -63,7 +65,7 @@ export default function Navbar() {
         <div id="mobile-menu" className="anim-slide-in border-t border-navy-900/5 bg-white px-4 pb-5 lg:hidden">
           <ul className="flex flex-col py-2">
             {links.map(([l, h]) => (
-              <li key={h}><a href={pre() + h} onClick={() => setOpen(false)} className="block py-3 font-medium text-navy-800">{l}</a></li>
+              <li key={h}><a href={href(h)} onClick={() => setOpen(false)} className="block py-3 font-medium text-navy-800">{l}</a></li>
             ))}
           </ul>
           <a href={`${pre()}#booking`} onClick={() => setOpen(false)} className={`${btn.base} ${btn.primary} w-full`}>Book a Service</a>

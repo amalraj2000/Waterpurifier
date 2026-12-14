@@ -8,14 +8,13 @@ import Hero from './components/Hero'
 import Brands from './components/Brands'
 import Offers from './components/Offers'
 import Products from './components/Products'
-import { Services, WhyUs, HowItWorks } from './components/Services'
-import { Signs, TdsGuide } from './components/Guide'
 import MobileBar from './components/MobileBar'
 import BookingForm from './components/BookingForm'
 import ProductPage from './components/ProductPage'
 import Checkout from './components/Checkout'
 import Account from './components/Account'
-import { About, Testimonials, FAQ, Contact, Footer } from './components/Info'
+import { Testimonials, Footer } from './components/Info'
+import { ServicesPage, AboutPage, FaqPage, ContactPage } from './components/SitePages'
 
 const Admin = lazy(() => import('./components/Admin'))
 
@@ -33,6 +32,10 @@ export default function App() {
   if ((m = /^\/product\/([\w-]+)$/.exec(r))) return <ProductPage id={m[1]} />
   if ((m = /^\/checkout\/([\w-]+)$/.exec(r))) return <Checkout id={m[1]} />
   if (r === '/orders' || r === '/profile') return <Account view={r.slice(1)} />
+  if (r === '/services') return <ServicesPage />
+  if (r === '/about') return <AboutPage />
+  if (r === '/faq') return <FaqPage />
+  if (r === '/contact') return <ContactPage />
   if (r !== 'home') return <NotFound />
   return (
     <>
@@ -44,16 +47,8 @@ export default function App() {
         <Brands />
         <Products />
         <Offers />
-        <Services onBook={setService} />
-        <Signs onBook={setService} />
-        <WhyUs />
-        <HowItWorks />
-        <TdsGuide />
-        <BookingForm service={service} setService={setService} />
-        <About />
         <Testimonials />
-        <FAQ />
-        <Contact />
+        <BookingForm service={service} setService={setService} />
       </main>
       <Footer />
       <MobileBar />

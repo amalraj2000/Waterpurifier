@@ -64,7 +64,7 @@ export function TdsGuide() {
               <a href={whatsappLink(`Hello, the TDS of my water is about ${v} mg/L. Please suggest a suitable water purifier.`)} target="_blank" rel="noopener noreferrer" className={`${btn.base} ${btn.whatsapp}`}>
                 <MessageCircle size={16} aria-hidden="true" /> Ask us which purifier suits me
               </a>
-              <a href="#products" className={`${btn.base} ${btn.outline}`}>See purifiers</a>
+              <a href="/#products" className={`${btn.base} ${btn.outline}`}>See purifiers</a>
             </div>
           </div>
         </Reveal>
