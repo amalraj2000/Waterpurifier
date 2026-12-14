@@ -21,10 +21,10 @@ export const site = {
   serviceAreas: 'All Kerala',
   hours: '9:00 AM to 6:00 PM',
 
-  // Paste a Google Maps *embed* URL here once the real location is known.
-  mapEmbedUrl: '',
+  // Location: 11.204791, 75.879733 (Karad, Malappuram)
+  mapEmbedUrl: 'https://maps.google.com/maps?q=11.204791,75.879733&z=16&output=embed',
   // Optional direct maps link; falls back to a search of the address.
-  mapsLink: '',
+  mapsLink: 'https://maps.app.goo.gl/LhcAWaPotfebjcjm8',
 
   social: {
     instagram: '', // e.g. 'https://instagram.com/yourpage'
