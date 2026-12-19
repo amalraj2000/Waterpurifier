@@ -40,8 +40,8 @@ export function Logo({ light = false }) {
 export default function Navbar() {
   const [open, setOpen] = useState(false)
   const customer = useCustomer()
-  const { categories: cats, products, loading } = useCatalog()
-  const catNames = loading ? [] : cats.map((c) => c.name).filter((n) => products.some((p) => p.category === n))
+  const { categories: cats, loading } = useCatalog()
+  const catNames = loading ? [] : cats.map((c) => c.name)
   const [scrolled, setScrolled] = useState(false)
   useEffect(() => {
     const on = () => setScrolled(window.scrollY > 20)
