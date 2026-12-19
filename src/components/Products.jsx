@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { MessageCircle, ShoppingCart } from 'lucide-react'
 import { useCatalog } from '../lib/useCatalog'
 import { SectionHeading, Reveal, PurifierIllustration } from './ui'
@@ -53,6 +53,16 @@ export function ProductCard({ product }) {
 export default function Products() {
   const { products, categories: cats, loading } = useCatalog()
   const [cat, setCat] = useState('All')
+  // Category links (e.g. the mobile menu) set the filter via a hash like #products?cat=Name or an event.
+  useEffect(() => {
+    const read = () => {
+      const m = window.location.hash.match(/^#products\?cat=(.+)$/)
+      if (m) { setCat(decodeURIComponent(m[1])); document.getElementById('products')?.scrollIntoView() }
+    }
+    read()
+    window.addEventListener('hashchange', read)
+    return () => window.removeEventListener('hashchange', read)
+  }, [])
   const categories = loading ? ['All'] : ['All', ...cats.map((c) => c.name).filter((n) => products.some((p) => p.category === n))]
   const list = loading ? [] : cat === 'All' ? products : products.filter((p) => p.category === cat)
   return (

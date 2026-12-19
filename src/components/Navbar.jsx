@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 import { Menu, X, Droplets, Phone } from 'lucide-react'
 import { site } from '../config/site'
 import { telLink } from '../lib/whatsapp'
@@ -6,6 +6,7 @@ import { btn } from './styles'
 import ThemeToggle from './ThemeToggle'
 import CustomerMenu, { MobileAccountLinks, MobileAvatar } from './CustomerMenu'
 import { useCustomer } from '../lib/customer'
+import { useCatalog } from '../lib/useCatalog'
 
 // On other pages (product, orders…) the section links must point back to the home page.
 const pre = () => (window.location.pathname === import.meta.env.BASE_URL ? '' : import.meta.env.BASE_URL)
@@ -39,6 +40,8 @@ export function Logo({ light = false }) {
 export default function Navbar() {
   const [open, setOpen] = useState(false)
   const customer = useCustomer()
+  const { categories: cats, products, loading } = useCatalog()
+  const catNames = loading ? [] : cats.map((c) => c.name).filter((n) => products.some((p) => p.category === n))
   const [scrolled, setScrolled] = useState(false)
   useEffect(() => {
     const on = () => setScrolled(window.scrollY > 20)
@@ -67,7 +70,12 @@ export default function Navbar() {
         <div id="mobile-menu" className="anim-slide-in border-t border-navy-900/5 bg-white px-4 pb-5 lg:hidden">
           <ul className="flex flex-col py-2">
             {links.map(([l, h]) => (
-              <li key={h}><a href={href(h)} onClick={() => setOpen(false)} className="block py-3 font-medium text-navy-800">{l}</a></li>
+              <Fragment key={h}>
+                <li><a href={href(h)} onClick={() => setOpen(false)} className="block py-3 font-medium text-navy-800">{l}</a></li>
+                {h === '#products' && catNames.map((n) => (
+                  <li key={n}><a href={`${pre()}#products?cat=${encodeURIComponent(n)}`} onClick={() => setOpen(false)} className="block py-2.5 pl-6 text-sm font-medium text-navy-700">{n}</a></li>
+                ))}
+              </Fragment>
             ))}
             <MobileAccountLinks onNavigate={() => setOpen(false)} />
           </ul>
