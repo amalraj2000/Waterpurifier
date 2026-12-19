@@ -50,7 +50,7 @@ export default function Navbar() {
   }, [])
   return (
     <header className={`sticky top-0 z-50 border-b border-navy-900/5 bg-white/95 transition-shadow duration-300 ${scrolled ? 'shadow-lg shadow-navy-900/10' : ''}`}>
-      <nav className={`mx-auto flex max-w-7xl items-center justify-between px-4 transition-all duration-300 sm:px-6 ${scrolled ? 'py-2' : 'py-3.5'}`} aria-label="Primary">
+      <nav className={`mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6`} aria-label="Primary">
         <Logo />
         <ul className="hidden items-center gap-6 text-sm font-medium text-navy-800 lg:flex">
           {links.map(([l, h]) => <li key={h}><a href={href(h)} className="relative py-1 transition-colors hover:text-aqua-500 after:absolute after:inset-x-0 after:-bottom-0.5 after:h-0.5 after:origin-left after:scale-x-0 after:bg-aqua-500 after:transition-transform hover:after:scale-x-100">{l}</a></li>)}
